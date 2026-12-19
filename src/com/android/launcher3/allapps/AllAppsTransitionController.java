@@ -349,6 +349,7 @@ public class AllAppsTransitionController implements TouchController, SwipeDetect
                 mLauncher.tryAndUpdatePredictedApps();
                 mAppsView.reset();
                 mAppsView.setVisibility(View.VISIBLE);
+                mAppsView.getContentView().setLayerType(View.LAYER_TYPE_HARDWARE, null);
                 if (!FeatureFlags.LAUNCHER3_GRADIENT_ALL_APPS) {
                     mAppsView.setRevealDrawableColor(mHotseatBackgroundColor);
                 }
@@ -479,6 +480,7 @@ public class AllAppsTransitionController implements TouchController, SwipeDetect
             @Override
             public void onAnimationCancel(Animator animation) {
                 canceled = true;
+                cleanUpAnimation();
             }
 
             @Override
@@ -562,6 +564,7 @@ public class AllAppsTransitionController implements TouchController, SwipeDetect
             @Override
             public void onAnimationCancel(Animator animation) {
                 canceled = true;
+                cleanUpAnimation();
             }
 
             @Override
@@ -617,6 +620,9 @@ public class AllAppsTransitionController implements TouchController, SwipeDetect
 
     private void cleanUpAnimation() {
         mCurrentAnimation = null;
+        if (mAppsView != null && mAppsView.getContentView() != null) {
+            mAppsView.getContentView().setLayerType(View.LAYER_TYPE_NONE, null);
+        }
     }
 
     public void setupViews(AllAppsContainerView appsView, Hotseat hotseat, Workspace workspace) {
