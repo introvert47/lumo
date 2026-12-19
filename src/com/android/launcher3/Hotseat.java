@@ -128,7 +128,7 @@ public class Hotseat extends FrameLayout
         GradientDrawable dockBg = new GradientDrawable();
         dockBg.setColor(ColorUtils.setAlphaComponent(LumoTheme.get(getContext()).surfaceContainer, 217));
         dockBg.setCornerRadius(Utilities.pxFromDp(28, getResources().getDisplayMetrics()));
-        mContent.setBackground(dockBg);
+        mContent.getShortcutsAndWidgets().setBackground(dockBg);
     }
 
     void resetLayout() {
