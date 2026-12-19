@@ -199,7 +199,6 @@ public class SmartspaceView extends FrameLayout implements ISmartspace, ValueAni
 
         boolean wpDark = LumoTheme.isWallpaperDark(getContext());
         int textColor = wpDark ? android.graphics.Color.WHITE : 0xFF1C1B1F;
-        dH = ColorStateList.valueOf(textColor);
         setGoogleSans(mTitleText, mSubtitleText, mTitleWeatherText, mSubtitleWeatherText, mClockView);
         TextView[] all = new TextView[]{mTitleText, mSubtitleText, mTitleWeatherText, mSubtitleWeatherText, mClockView};
         for (TextView tv : all) {

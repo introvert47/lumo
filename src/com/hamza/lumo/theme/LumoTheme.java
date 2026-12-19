@@ -119,7 +119,7 @@ public final class LumoTheme {
         } catch (Throwable ignored) {
         }
 
-        extracted = tryExtractFromDrawable(wm, "getBuiltInDrawable", prefs);
+        Integer extracted = tryExtractFromDrawable(wm, "getBuiltInDrawable", prefs);
         if (extracted != null) return extracted;
 
         if (cached != 0) {
