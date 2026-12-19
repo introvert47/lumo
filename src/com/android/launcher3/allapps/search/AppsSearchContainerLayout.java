@@ -100,6 +100,7 @@ public class AppsSearchContainerLayout extends FrameLayout
         super.onFinishInflate();
         mSearchInput = findViewById(R.id.search_box_input);
         mDivider = findViewById(R.id.search_divider);
+        mDivider.setVisibility(View.INVISIBLE);
         mElevationController = new HeaderElevationController(mDivider);
 
         // Update the hint to contain the icon.

@@ -116,7 +116,7 @@ public class RecyclerViewFastScroller extends View {
         super(context, attrs, defStyleAttr);
 
         mTrackPaint = new Paint();
-        mTrackPaint.setColor(Themes.getAttrColor(context, android.R.attr.textColorPrimary));
+        mTrackPaint.setColor(LumoTheme.get(context).onSurface);
         mTrackPaint.setAlpha(MAX_TRACK_ALPHA);
 
         mThumbPaint = new Paint();
@@ -156,6 +156,7 @@ public class RecyclerViewFastScroller extends View {
         });
 
         mPopupView = popupView;
+        mPopupView.setTextColor(LumoTheme.get(getContext()).onPrimary);
         mPopupView.setBackground(
                 new FastScrollThumbDrawable(mThumbPaint, Utilities.isRtl(getResources())));
     }

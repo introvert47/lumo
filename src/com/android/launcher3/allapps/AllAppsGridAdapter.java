@@ -324,8 +324,11 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
                 return new ViewHolder(loadingDividerView);
             case VIEW_TYPE_PREDICTION_DIVIDER:
             case VIEW_TYPE_SEARCH_MARKET_DIVIDER:
-                return new ViewHolder(mLayoutInflater.inflate(
-                        R.layout.all_apps_divider, parent, false));
+                android.widget.ImageView divider = (android.widget.ImageView) mLayoutInflater.inflate(
+                        R.layout.all_apps_divider, parent, false);
+                divider.setColorFilter(LumoTheme.get(mLauncher).outlineVariant,
+                        android.graphics.PorterDuff.Mode.SRC_IN);
+                return new ViewHolder(divider);
             default:
                 throw new RuntimeException("Unexpected view type");
         }
