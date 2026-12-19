@@ -111,7 +111,12 @@ public class IconShapeOverride {
     }
 
     private static String getAppliedValue(Context context) {
-        return getDevicePrefs(context).getString(KEY_PREFERENCE, "");
+        String val = getDevicePrefs(context).getString(KEY_PREFERENCE, "");
+        if (TextUtils.isEmpty(val)) {
+            // Default to Pixel circle shape when no explicit override is set.
+            return "M50 0A50 50,0,1,1,50 100A50 50,0,1,1,50 0";
+        }
+        return val;
     }
 
     public static void handlePreferenceUi(ListPreference preference) {
