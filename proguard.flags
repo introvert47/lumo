@@ -146,6 +146,12 @@
 -keep class com.android.launcher3.util.InstantAppResolver {
   public <init>(...);
 }
+-keep class com.android.launcher3.dynamicui.ColorExtractionAlgorithm {
+  public <init>(...);
+}
+-keep class com.android.launcher3.popup.SystemShortcut$Custom {
+  public <init>(...);
+}
 -keep class com.google.android.apps.nexuslauncher.CustomIconProvider {
   public <init>(...);
 }
