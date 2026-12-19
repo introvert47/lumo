@@ -6,8 +6,12 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.preference.PreferenceManager;
+import android.util.Log;
+
+import com.android.launcher3.dynamicui.WallpaperColorInfo;
 
 /**
  * Lumo's theme controller. Holds the current Material You scheme and rebuilds it when the
@@ -24,7 +28,9 @@ public final class LumoTheme {
     public static final String KEY_MODE = "pref_theme_mode";
     private static final String KEY_CACHED_WALLPAPER_SEED = "pref_theme_cached_wallpaper_seed";
 
+    private static final String TAG = "LumoTheme";
     private static LumoColors sCurrent;
+    private static String sLastWallpaperMethod = "none";
 
     private LumoTheme() {}
 
@@ -39,13 +45,21 @@ public final class LumoTheme {
         Context app = context.getApplicationContext();
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
 
+        String source = prefs.getString(KEY_SOURCE, "wallpaper");
+        String mode = prefs.getString(KEY_MODE, "system");
         int seed;
-        if ("custom".equals(prefs.getString(KEY_SOURCE, "wallpaper"))) {
+        String method;
+        if ("custom".equals(source)) {
             seed = prefs.getInt(KEY_SEED, SeedPicker.FALLBACK_SEED);
+            method = "custom";
         } else {
             seed = seedFromWallpaper(app, prefs);
+            method = sLastWallpaperMethod;
         }
-        sCurrent = new LumoColors(seed, isDark(app, prefs.getString(KEY_MODE, "system")));
+        boolean dark = isDark(app, mode);
+        sCurrent = new LumoColors(seed, dark);
+        Log.d(TAG, String.format("source=%s seed=0x%08X mode=%s dark=%b wallpaper=%s",
+                source, seed, mode, dark, method));
         return sCurrent;
     }
 
@@ -58,9 +72,47 @@ public final class LumoTheme {
 
     private static int seedFromWallpaper(Context app, SharedPreferences prefs) {
         int cached = prefs.getInt(KEY_CACHED_WALLPAPER_SEED, 0);
+        WallpaperManager wm = WallpaperManager.getInstance(app);
+
+        Integer extracted = tryExtractFromDrawable(wm, "getDrawable", prefs);
+        if (extracted != null) return extracted;
+
+        extracted = tryExtractFromDrawable(wm, "peekDrawable", prefs);
+        if (extracted != null) return extracted;
+
         try {
-            Drawable d = WallpaperManager.getInstance(app).getDrawable();
-            if (d == null) return cached != 0 ? cached : SeedPicker.FALLBACK_SEED;
+            int mainColor = WallpaperColorInfo.getInstance(app).getMainColor();
+            if (mainColor != 0 && mainColor != Color.WHITE && mainColor != Color.BLACK) {
+                sLastWallpaperMethod = "WallpaperColorInfo";
+                prefs.edit().putInt(KEY_CACHED_WALLPAPER_SEED, mainColor).apply();
+                return mainColor;
+            }
+        } catch (Throwable ignored) {
+        }
+
+        extracted = tryExtractFromDrawable(wm, "getBuiltInDrawable", prefs);
+        if (extracted != null) return extracted;
+
+        if (cached != 0) {
+            sLastWallpaperMethod = "cache";
+            return cached;
+        }
+        sLastWallpaperMethod = "fallback";
+        return SeedPicker.FALLBACK_SEED;
+    }
+
+    private static Integer tryExtractFromDrawable(
+            WallpaperManager wm, String methodName, SharedPreferences prefs) {
+        try {
+            Drawable d;
+            if ("getDrawable".equals(methodName)) {
+                d = wm.getDrawable();
+            } else if ("peekDrawable".equals(methodName)) {
+                d = wm.peekDrawable();
+            } else {
+                d = wm.getBuiltInDrawable();
+            }
+            if (d == null) return null;
 
             // Draw a tiny copy: colour extraction does not need more, and the P Smart is not fast.
             int w = 112, h = 112;
@@ -72,11 +124,12 @@ public final class LumoTheme {
             small.recycle();
 
             int seed = SeedPicker.pick(pixels);
+            sLastWallpaperMethod = methodName;
             prefs.edit().putInt(KEY_CACHED_WALLPAPER_SEED, seed).apply();
             return seed;
         } catch (Throwable t) {
-            // Some phones block wallpaper access. Use the last good colour, or the fallback.
-            return cached != 0 ? cached : SeedPicker.FALLBACK_SEED;
+            Log.d(TAG, methodName + " failed: " + t.getClass().getSimpleName() + ": " + t.getMessage());
+            return null;
         }
     }
 }
