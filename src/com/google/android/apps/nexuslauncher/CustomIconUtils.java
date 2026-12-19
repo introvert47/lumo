@@ -44,7 +44,7 @@ public class CustomIconUtils {
             "org.adw.launcher.icons.ACTION_PICK_ICON"
     };
 
-    static HashMap<String, CharSequence> getPackProviders(Context context) {
+    public static HashMap<String, CharSequence> getPackProviders(Context context) {
         PackageManager pm = context.getPackageManager();
         HashMap<String, CharSequence> packs = new HashMap<>();
         for (String intent : ICON_INTENTS) {
@@ -68,11 +68,11 @@ public class CustomIconUtils {
         return false;
     }
 
-    static String getCurrentPack(Context context) {
+    public static String getCurrentPack(Context context) {
         return Utilities.getPrefs(context).getString(SettingsActivity.ICON_PACK_PREF, "");
     }
 
-    static void setCurrentPack(Context context, String pack) {
+    public static void setCurrentPack(Context context, String pack) {
         SharedPreferences.Editor edit = Utilities.getPrefs(context).edit();
         edit.putString(SettingsActivity.ICON_PACK_PREF, pack);
         edit.apply();
@@ -82,7 +82,7 @@ public class CustomIconUtils {
         return isPackProvider(context, getCurrentPack(context));
     }
 
-    static void applyIconPackAsync(final Context context) {
+    public static void applyIconPackAsync(final Context context) {
         new LooperExecutor(LauncherModel.getWorkerLooper()).execute(new Runnable() {
             @Override
             public void run() {
