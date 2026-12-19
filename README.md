@@ -12,9 +12,17 @@ A lightweight, Pixel-style Material You launcher for Android 8.0+ (Oreo and newe
 
 ## Screenshots
 
-| Home Screen | App Drawer | Lumo Settings | Theme & Style |
+| Home | Drawer | Settings | Theme & style |
 |---|---|---|---|
-| ![Home](docs/screenshots/home.png) | ![Drawer](docs/screenshots/drawer.png) | ![Settings](docs/screenshots/settings_main.png) | ![Theme & Style](docs/screenshots/settings_theme.png) |
+| <img src="docs/screenshots/home.png" width="180"> | <img src="docs/screenshots/drawer.png" width="180"> | <img src="docs/screenshots/settings_main.png" width="180"> | <img src="docs/screenshots/settings_theme.png" width="180"> |
+
+## Install
+
+Download the latest APK from the [Releases](https://github.com/introvert47/lumo/releases) page, open it on your phone, and allow installing from your browser if asked. Then press Home and choose Lumo as your home app. Requires Android 8.0 or newer.
+
+## Status
+
+Lumo is an early release (v0.1.0). The Google feed page is not available, and Lumo's own widgets are planned for the next version. Bug reports are welcome in [Issues](https://github.com/introvert47/lumo/issues).
 
 ## Building
 See [BUILD.md](BUILD.md) for prerequisites and build instructions:
@@ -25,7 +33,9 @@ See [BUILD.md](BUILD.md) for prerequisites and build instructions:
 For signed release builds, create `keystore.properties` in the project root with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword` (falls back to the debug key if absent).
 
 ## Licence & Credits
-Licensed under the **Apache License, Version 2.0** — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Licensed under the **Apache License, Version 2.0**. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 - Based on **Rootless Pixel Launcher** by Amir Zaidi
 - Based on **AOSP Launcher3**
 - Colour generation powered by **Google Material Color Utilities**
+
+Lumo is an independent project and is not affiliated with or endorsed by Google. Pixel and Google are trademarks of Google LLC.
