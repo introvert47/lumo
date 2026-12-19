@@ -1340,7 +1340,7 @@ public class Launcher extends BaseActivity
                 R.id.wallpaper_button, R.id.widget_button, R.id.settings_button
         };
         for (int btnId : overviewBtnIds) {
-            TextView btn = findViewById(btnId);
+            android.widget.TextView btn = findViewById(btnId);
             if (btn != null) {
                 btn.setTextColor(lumoColors.onSurface);
                 btn.setCompoundDrawableTintList(
