@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- The "L" -->
+    <path
+        android:pathData="M43,34 L43,72 L66,72"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="10"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- The light: a four-point sparkle -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M68,31 C68.8,36 71,38.2 77,40 C71,41.8 68.8,44 68,49 C67.2,44 65,41.8 59,40 C65,38.2 67.2,36 68,31 Z" />
+</vector>
