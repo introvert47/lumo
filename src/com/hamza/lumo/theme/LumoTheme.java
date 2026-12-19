@@ -127,6 +127,12 @@ public final class LumoTheme {
         return SeedPicker.FALLBACK_SEED;
     }
 
+    public static boolean isWallpaperDark(Context context) {
+        int mainColor = WallpaperColorInfo.getInstance(context.getApplicationContext()).getMainColor();
+        if (mainColor == 0) return true;
+        return androidx.core.graphics.ColorUtils.calculateLuminance(mainColor) < 0.5;
+    }
+
     private static boolean isUsableSeed(int color) {
         return color != 0 && color != Color.WHITE && color != Color.BLACK;
     }

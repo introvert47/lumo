@@ -33,6 +33,7 @@ import com.android.launcher3.dynamicui.WallpaperColorInfo;
 import com.android.launcher3.popup.PopupContainerWithArrow;
 import com.android.launcher3.popup.SystemShortcut;
 import com.android.launcher3.util.Themes;
+import com.hamza.lumo.theme.LumoTheme;
 import com.google.android.apps.nexuslauncher.DynamicIconProvider;
 import com.google.android.apps.nexuslauncher.graphics.IcuDateTextView;
 
@@ -196,7 +197,21 @@ public class SmartspaceView extends FrameLayout implements ISmartspace, ValueAni
         backportClockVisibility(true);
         mTitleSeparator = findViewById(R.id.title_sep);
 
+        boolean wpDark = LumoTheme.isWallpaperDark(getContext());
+        int textColor = wpDark ? android.graphics.Color.WHITE : 0xFF1C1B1F;
+        dH = ColorStateList.valueOf(textColor);
         setGoogleSans(mTitleText, mSubtitleText, mTitleWeatherText, mSubtitleWeatherText, mClockView);
+        TextView[] all = new TextView[]{mTitleText, mSubtitleText, mTitleWeatherText, mSubtitleWeatherText, mClockView};
+        for (TextView tv : all) {
+            if (tv != null) {
+                tv.setTextColor(textColor);
+                if (wpDark) {
+                    tv.setShadowLayer(4f, 0f, 1.5f, 0x80000000);
+                } else {
+                    tv.setShadowLayer(0f, 0f, 0f, 0);
+                }
+            }
+        }
     }
 
     private void setGoogleSans(TextView... views) {

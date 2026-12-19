@@ -52,6 +52,7 @@ import com.android.launcher3.graphics.IconPalette;
 import com.android.launcher3.graphics.PreloadIconDrawable;
 import com.android.launcher3.model.PackageItemInfo;
 import com.hamza.lumo.motion.LumoMotion;
+import com.hamza.lumo.theme.LumoTheme;
 
 import java.text.NumberFormat;
 
@@ -155,6 +156,13 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver {
         if (display == DISPLAY_WORKSPACE) {
             setTextSize(TypedValue.COMPLEX_UNIT_PX, grid.iconTextSizePx);
             setCompoundDrawablePadding(grid.iconDrawablePaddingPx);
+            boolean wpDark = LumoTheme.isWallpaperDark(context);
+            setTextColor(wpDark ? Color.WHITE : 0xFF1C1B1F);
+            if (wpDark) {
+                setShadowLayer(4f, 0f, 1.5f, 0x80000000);
+            } else {
+                setShadowLayer(0f, 0f, 0f, 0);
+            }
         } else if (display == DISPLAY_ALL_APPS) {
             setTextSize(TypedValue.COMPLEX_UNIT_PX, grid.allAppsIconTextSizePx);
             setCompoundDrawablePadding(grid.allAppsIconDrawablePaddingPx);
