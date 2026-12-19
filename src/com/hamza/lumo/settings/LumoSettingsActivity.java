@@ -50,6 +50,7 @@ public class LumoSettingsActivity extends Activity {
 
     public static final String KEY_ANIMATION_SCALE = "pref_animation_scale";
 
+    private static final int REQ_READ_WALLPAPER = 4001;
     private static final String PAGE_MAIN = "main";
     private static final String PAGE_THEME = "theme";
     private static final String PAGE_HOME = "home";
@@ -97,6 +98,20 @@ public class LumoSettingsActivity extends Activity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putString("page", mCurrentPage);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_READ_WALLPAPER) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+            prefs.edit().putBoolean(LumoTheme.KEY_FULL_WALLPAPER, granted).apply();
+            if (!granted) {
+                Toast.makeText(this, "Permission denied; using WallpaperColorInfo", Toast.LENGTH_SHORT).show();
+            }
+            refreshThemeAndRender();
+        }
     }
 
     @Override
@@ -261,13 +276,13 @@ public class LumoSettingsActivity extends Activity {
                 {PAGE_ABOUT, "About", "Version, credits, licenses, GitHub"}
         };
         int[] icons = {
-                R.drawable.ic_wallpaper,
-                R.drawable.ic_widget,
-                R.drawable.ic_smartspace_preferences,
-                R.drawable.ic_allapps_search,
-                R.drawable.ic_edit_no_shadow,
-                R.drawable.ic_setting,
-                R.drawable.ic_info_no_shadow
+                R.drawable.ic_ms_palette,
+                R.drawable.ic_ms_home,
+                R.drawable.ic_ms_apps,
+                R.drawable.ic_ms_search,
+                R.drawable.ic_ms_gesture,
+                R.drawable.ic_ms_motion,
+                R.drawable.ic_ms_info
         };
         for (int i = 0; i < cats.length; i++) {
             final String target = cats[i][0];
@@ -292,7 +307,7 @@ public class LumoSettingsActivity extends Activity {
         String curStyle = prefs.getString(LumoTheme.KEY_STYLE, "tonal_spot");
         String curStyleLabel = labelFor(LumoTheme.STYLE_VALUES, LumoTheme.STYLE_LABELS, curStyle, "Tonal Spot");
         View styleRow = LumoSettingsViews.createRowBase(
-                this, c, R.drawable.ic_wallpaper, 0, "Theme style", curStyleLabel, true, false);
+                this, c, R.drawable.ic_ms_brush, 0, "Theme style", curStyleLabel, true, false);
         styleRow.setOnClickListener(v -> LumoSettingsViews.showBottomSheetChoices(
                 this, c, "Theme style", LumoTheme.STYLE_LABELS, LumoTheme.STYLE_VALUES, curStyle,
                 (val, lbl) -> {
@@ -306,7 +321,7 @@ public class LumoSettingsActivity extends Activity {
         String[] srcValues = {"wallpaper", "preset", "custom"};
         String[] srcLabels = {"Wallpaper", "Preset colours", "Custom colour"};
         View srcRow = LumoSettingsViews.createRowBase(
-                this, c, R.drawable.ic_widget, 1, "Colour source",
+                this, c, R.drawable.ic_ms_colorize, 1, "Colour source",
                 labelFor(srcValues, srcLabels, curSource, "Wallpaper"), false, false);
         srcRow.setOnClickListener(v -> LumoSettingsViews.showBottomSheetChoices(
                 this, c, "Colour source", srcLabels, srcValues, curSource,
@@ -395,12 +410,39 @@ public class LumoSettingsActivity extends Activity {
         swatches.addView(customBtn);
         content.addView(swatchCard);
 
+        // Use full wallpaper colours
+        boolean fullWp = prefs.getBoolean(LumoTheme.KEY_FULL_WALLPAPER, false);
+        View fullWpRow = LumoSettingsViews.createSwitchRow(
+                this, c, R.drawable.ic_ms_wallpaper, 2, "Use full wallpaper colours",
+                "Extract seed directly from wallpaper bitmap",
+                fullWp, true, false, false,
+                checked -> {
+                    if (!checked) {
+                        prefs.edit().putBoolean(LumoTheme.KEY_FULL_WALLPAPER, false).apply();
+                        refreshThemeAndRender();
+                    } else if (checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE)
+                            == PackageManager.PERMISSION_GRANTED) {
+                        prefs.edit().putBoolean(LumoTheme.KEY_FULL_WALLPAPER, true).apply();
+                        refreshThemeAndRender();
+                    } else {
+                        new AlertDialog.Builder(this)
+                                .setTitle("Photo access needed")
+                                .setMessage("Lumo needs photo access to read your wallpaper bitmap and extract full Material You colours.")
+                                .setNegativeButton(android.R.string.cancel, (d, w) -> render())
+                                .setPositiveButton("Allow", (d, w) -> requestPermissions(
+                                        new String[]{android.Manifest.permission.READ_EXTERNAL_STORAGE},
+                                        REQ_READ_WALLPAPER))
+                                .show();
+                    }
+                });
+        content.addView(fullWpRow);
+
         // Mode
         String curMode = prefs.getString(LumoTheme.KEY_MODE, "system");
         String[] modeValues = {"system", "light", "dark"};
         String[] modeLabels = {"System", "Light", "Dark"};
         View modeRow = LumoSettingsViews.createRowBase(
-                this, c, R.drawable.ic_setting, 2, "Theme mode",
+                this, c, R.drawable.ic_ms_brightness, 0, "Theme mode",
                 labelFor(modeValues, modeLabels, curMode, "System"), false, false);
         modeRow.setOnClickListener(v -> LumoSettingsViews.showBottomSheetChoices(
                 this, c, "Theme mode", modeLabels, modeValues, curMode,
@@ -413,7 +455,7 @@ public class LumoSettingsActivity extends Activity {
         // AMOLED black
         boolean curAmoled = prefs.getBoolean(LumoTheme.KEY_AMOLED, false);
         View amoledRow = LumoSettingsViews.createSwitchRow(
-                this, c, R.drawable.ic_setting, 0, "AMOLED black",
+                this, c, R.drawable.ic_ms_contrast, 1, "AMOLED black",
                 c.dark ? "Pure black surfaces in dark mode" : "Available in dark mode",
                 curAmoled, c.dark, false, false,
                 checked -> {
@@ -427,7 +469,7 @@ public class LumoSettingsActivity extends Activity {
         if (TextUtils.isEmpty(curShape)) curShape = SHAPE_VALUES[0];
         String curShapeLabel = labelFor(SHAPE_VALUES, SHAPE_LABELS, curShape, "Circle");
         LinearLayout shapeRow = LumoSettingsViews.createRowBase(
-                this, c, R.drawable.ic_widget, 1, "Icon shape", curShapeLabel + " (restarts launcher)",
+                this, c, R.drawable.ic_ms_shapes, 2, "Icon shape", curShapeLabel + " (restarts launcher)",
                 false, true);
         int shapeIdx = indexOf(SHAPE_VALUES, curShape);
         if (shapeIdx < 0) shapeIdx = 0;
@@ -523,23 +565,20 @@ public class LumoSettingsActivity extends Activity {
     }
 
     private void buildDockPage(LinearLayout content, LumoColors c) {
-        SharedPreferences prefs = Utilities.getPrefs(this);
-        boolean googleInstalled = false;
-        try {
-            googleInstalled = getPackageManager().getApplicationInfo(
-                    "com.google.android.googlequicksearchbox", 0).enabled;
-        } catch (PackageManager.NameNotFoundException ignored) {
-        }
-
-        boolean bridgeOk = PixelBridge.isInstalled(this);
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
         content.addView(LumoSettingsViews.createSwitchRow(
-                this, c, R.drawable.ic_allapps_search, 0,
-                "Display Google app",
-                bridgeOk ? getString(R.string.pref_show_google_now_summary)
-                        : "Requires Pixel Bridge companion app",
-                prefs.getBoolean(SettingsActivity.ENABLE_MINUS_ONE_PREF, false) && bridgeOk,
-                googleInstalled && bridgeOk, true, true,
-                checked -> prefs.edit().putBoolean(SettingsActivity.ENABLE_MINUS_ONE_PREF, checked).apply()));
+                this, c, R.drawable.ic_ms_search, 0,
+                "Show search pill",
+                "Display search bar at the bottom of the home screen",
+                prefs.getBoolean("pref_show_hotseat_qsb", true), true, true, false,
+                checked -> prefs.edit().putBoolean("pref_show_hotseat_qsb", checked).apply()));
+
+        content.addView(LumoSettingsViews.createSwitchRow(
+                this, c, R.drawable.ic_ms_palette, 1,
+                "Show G icon",
+                "Show Google emblem inside the home search pill",
+                prefs.getBoolean("pref_show_qsb_g_icon", true), true, false, true,
+                checked -> prefs.edit().putBoolean("pref_show_qsb_g_icon", checked).apply()));
     }
 
     private void buildGesturesPage(LinearLayout content, LumoColors c) {
@@ -563,7 +602,7 @@ public class LumoSettingsActivity extends Activity {
 
         final String selectedVal = curVal;
         View row = LumoSettingsViews.createRowBase(
-                this, c, R.drawable.ic_setting, 0,
+                this, c, R.drawable.ic_ms_speed, 0,
                 "Animation speed",
                 labelFor(ANIM_VALUES, ANIM_LABELS, selectedVal, "Normal"), true, true);
         row.setOnClickListener(v -> LumoSettingsViews.showBottomSheetChoices(
@@ -584,17 +623,17 @@ public class LumoSettingsActivity extends Activity {
         }
 
         content.addView(LumoSettingsViews.createRowBase(
-                this, c, R.drawable.ic_info_no_shadow, 0,
-                "Lumo version", version, true, false));
+                this, c, R.drawable.ic_ms_info, 0,
+                "Lumo", "Lumo " + version, true, false));
 
         content.addView(LumoSettingsViews.createRowBase(
-                this, c, R.drawable.ic_smartspace_preferences, 1,
+                this, c, R.drawable.ic_ms_favorite, 1,
                 "Credits",
                 "Based on Rootless Pixel Launcher by Amir Zaidi and the Android Open Source Project, Apache 2.0",
                 false, false));
 
         View licenses = LumoSettingsViews.createRowBase(
-                this, c, R.drawable.ic_setting, 2,
+                this, c, R.drawable.ic_ms_description, 2,
                 getString(R.string.pref_open_source_licenses_title),
                 "View Apache 2.0 and third-party notices", false, false);
         licenses.setOnClickListener(v -> {
@@ -611,7 +650,7 @@ public class LumoSettingsActivity extends Activity {
         content.addView(licenses);
 
         View gh = LumoSettingsViews.createRowBase(
-                this, c, R.drawable.ic_wallpaper, 0,
+                this, c, R.drawable.ic_ms_code, 0,
                 "GitHub", "https://github.com/introvert47/lumo", false, true);
         gh.setOnClickListener(v -> startActivity(
                 new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/introvert47/lumo"))));

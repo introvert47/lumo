@@ -15,6 +15,7 @@ import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.PorterDuff;
 import android.graphics.Rect;
+import android.preference.PreferenceManager;
 import android.widget.ImageView;
 import android.net.Uri;
 import android.os.Process;
@@ -72,10 +73,16 @@ public class HotseatQsbWidget extends AbstractQsbLayout {
 
     private void setColors() {
         View.inflate(new ContextThemeWrapper(getContext(), mIsDefaultLiveWallpaper ? R.style.HotseatQsbTheme_Colored : R.style.HotseatQsbTheme), R.layout.qsb_hotseat_content, this);
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+        boolean showQsb = prefs.getBoolean("pref_show_hotseat_qsb", true);
+        boolean showG = prefs.getBoolean("pref_show_qsb_g_icon", true);
+        setVisibility(showQsb ? View.VISIBLE : View.INVISIBLE);
+
         LumoColors c = LumoTheme.get(getContext());
         bz(c.surfaceContainerHigh);
         ImageView gIcon = findViewById(R.id.g_icon);
         if (gIcon != null) {
+            gIcon.setVisibility(showG ? View.VISIBLE : View.GONE);
             gIcon.setColorFilter(c.onSurfaceVariant, PorterDuff.Mode.SRC_IN);
         }
         ImageView micIcon = findViewById(R.id.mic_icon);

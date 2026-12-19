@@ -29,6 +29,7 @@ public final class LumoTheme {
     public static final String KEY_MODE = "pref_theme_mode";
     public static final String KEY_STYLE = "pref_theme_style";
     public static final String KEY_AMOLED = "pref_theme_amoled";
+    public static final String KEY_FULL_WALLPAPER = "pref_theme_full_wallpaper";
     private static final String KEY_CACHED_WALLPAPER_SEED = "pref_theme_cached_wallpaper_seed";
 
     public static final String[] STYLE_VALUES = {
@@ -93,11 +94,13 @@ public final class LumoTheme {
         int cached = prefs.getInt(KEY_CACHED_WALLPAPER_SEED, 0);
         WallpaperManager wm = WallpaperManager.getInstance(app);
 
-        Integer extracted = tryExtractFromDrawable(wm, "getDrawable", prefs);
-        if (extracted != null) return extracted;
+        if (prefs.getBoolean(KEY_FULL_WALLPAPER, false)) {
+            Integer extracted = tryExtractFromDrawable(wm, "getDrawable", prefs);
+            if (extracted != null) return extracted;
 
-        extracted = tryExtractFromDrawable(wm, "peekDrawable", prefs);
-        if (extracted != null) return extracted;
+            extracted = tryExtractFromDrawable(wm, "peekDrawable", prefs);
+            if (extracted != null) return extracted;
+        }
 
         try {
             WallpaperColorInfo wci = WallpaperColorInfo.getInstance(app);
