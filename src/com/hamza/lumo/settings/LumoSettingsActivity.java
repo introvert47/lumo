@@ -263,9 +263,9 @@ public class LumoSettingsActivity extends Activity {
         int[] icons = {
                 R.drawable.ic_wallpaper,
                 R.drawable.ic_widget,
-                R.drawable.ic_apps,
+                R.drawable.ic_smartspace_preferences,
                 R.drawable.ic_allapps_search,
-                R.drawable.ic_all_apps_home_button,
+                R.drawable.ic_edit_no_shadow,
                 R.drawable.ic_setting,
                 R.drawable.ic_info_no_shadow
         };
@@ -427,7 +427,7 @@ public class LumoSettingsActivity extends Activity {
         if (TextUtils.isEmpty(curShape)) curShape = SHAPE_VALUES[0];
         String curShapeLabel = labelFor(SHAPE_VALUES, SHAPE_LABELS, curShape, "Circle");
         LinearLayout shapeRow = LumoSettingsViews.createRowBase(
-                this, c, R.drawable.ic_apps, 1, "Icon shape", curShapeLabel + " (restarts launcher)",
+                this, c, R.drawable.ic_widget, 1, "Icon shape", curShapeLabel + " (restarts launcher)",
                 false, true);
         int shapeIdx = indexOf(SHAPE_VALUES, curShape);
         if (shapeIdx < 0) shapeIdx = 0;
@@ -456,7 +456,7 @@ public class LumoSettingsActivity extends Activity {
                 checked -> prefs.edit().putBoolean(SettingsActivity.SMARTSPACE_PREF, checked).apply()));
 
         content.addView(LumoSettingsViews.createSwitchRow(
-                this, c, R.drawable.ic_apps, 1,
+                this, c, R.drawable.ic_smartspace_preferences, 1,
                 getString(R.string.auto_add_shortcuts_label),
                 getString(R.string.auto_add_shortcuts_description),
                 prefs.getBoolean("pref_add_icon_to_home", true), true, false, false,
@@ -487,7 +487,7 @@ public class LumoSettingsActivity extends Activity {
         SharedPreferences prefs = Utilities.getPrefs(this);
 
         content.addView(LumoSettingsViews.createSwitchRow(
-                this, c, R.drawable.ic_apps, 0,
+                this, c, R.drawable.ic_smartspace_preferences, 0,
                 getString(R.string.title_app_suggestions),
                 getString(R.string.summary_app_suggestions),
                 prefs.getBoolean(SettingsActivity.SHOW_PREDICTIONS_PREF, true), true, true, false,
@@ -544,7 +544,7 @@ public class LumoSettingsActivity extends Activity {
 
     private void buildGesturesPage(LinearLayout content, LumoColors c) {
         content.addView(LumoSettingsViews.createRowBase(
-                this, c, R.drawable.ic_all_apps_home_button, 0,
+                this, c, R.drawable.ic_edit_no_shadow, 0,
                 "Swipe up for app drawer",
                 "Swipe up from anywhere on the dock or home screen", true, false));
         content.addView(LumoSettingsViews.createRowBase(
@@ -588,7 +588,7 @@ public class LumoSettingsActivity extends Activity {
                 "Lumo version", version, true, false));
 
         content.addView(LumoSettingsViews.createRowBase(
-                this, c, R.drawable.ic_apps, 1,
+                this, c, R.drawable.ic_smartspace_preferences, 1,
                 "Credits",
                 "Based on Rootless Pixel Launcher by Amir Zaidi and the Android Open Source Project, Apache 2.0",
                 false, false));
