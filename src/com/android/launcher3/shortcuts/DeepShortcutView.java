@@ -18,7 +18,9 @@ package com.android.launcher3.shortcuts;
 
 import android.content.Context;
 import android.graphics.Point;
+import android.graphics.PorterDuff;
 import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.View;
@@ -69,6 +71,12 @@ public class DeepShortcutView extends FrameLayout {
         mIconView = findViewById(R.id.icon);
         LumoColors c = LumoTheme.get(getContext());
         mBubbleText.setTextColor(c.onSurface);
+        Drawable[] drawables = mBubbleText.getCompoundDrawablesRelative();
+        if (drawables[2] != null) {
+            Drawable dragHandle = drawables[2].mutate();
+            dragHandle.setColorFilter(c.onSurfaceVariant, PorterDuff.Mode.SRC_IN);
+            mBubbleText.setCompoundDrawablesRelative(drawables[0], drawables[1], dragHandle, drawables[3]);
+        }
         View divider = findViewById(R.id.divider);
         if (divider != null) {
             divider.setBackgroundColor(c.outlineVariant);
