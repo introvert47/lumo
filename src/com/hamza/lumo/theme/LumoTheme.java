@@ -12,6 +12,7 @@ import android.preference.PreferenceManager;
 import android.util.Log;
 
 import com.android.launcher3.dynamicui.WallpaperColorInfo;
+import com.hamza.lumo.mcu.hct.Hct;
 
 /**
  * Lumo's theme controller. Holds the current Material You scheme and rebuilds it when the
@@ -81,11 +82,15 @@ public final class LumoTheme {
         if (extracted != null) return extracted;
 
         try {
-            int mainColor = WallpaperColorInfo.getInstance(app).getMainColor();
-            if (mainColor != 0 && mainColor != Color.WHITE && mainColor != Color.BLACK) {
-                sLastWallpaperMethod = "WallpaperColorInfo";
-                prefs.edit().putInt(KEY_CACHED_WALLPAPER_SEED, mainColor).apply();
-                return mainColor;
+            WallpaperColorInfo wci = WallpaperColorInfo.getInstance(app);
+            int mainColor = wci.getMainColor();
+            int secondaryColor = wci.getSecondaryColor();
+            int picked = pickHigherChroma(mainColor, secondaryColor);
+            if (isUsableSeed(picked)) {
+                sLastWallpaperMethod = String.format("WallpaperColorInfo(main=0x%08X,sec=0x%08X)",
+                        mainColor, secondaryColor);
+                prefs.edit().putInt(KEY_CACHED_WALLPAPER_SEED, picked).apply();
+                return picked;
             }
         } catch (Throwable ignored) {
         }
@@ -99,6 +104,18 @@ public final class LumoTheme {
         }
         sLastWallpaperMethod = "fallback";
         return SeedPicker.FALLBACK_SEED;
+    }
+
+    private static boolean isUsableSeed(int color) {
+        return color != 0 && color != Color.WHITE && color != Color.BLACK;
+    }
+
+    private static int pickHigherChroma(int mainColor, int secondaryColor) {
+        if (!isUsableSeed(mainColor)) return secondaryColor;
+        if (!isUsableSeed(secondaryColor)) return mainColor;
+        double mainChroma = Hct.fromInt(mainColor).getChroma();
+        double secChroma = Hct.fromInt(secondaryColor).getChroma();
+        return secChroma > mainChroma ? secondaryColor : mainColor;
     }
 
     private static Integer tryExtractFromDrawable(
