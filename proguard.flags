@@ -130,3 +130,37 @@
 -keep class com.google.android.apps.nexuslauncher.SettingsActivity$OpenSourceLicensesFragment {
   *;
 }
+
+-keep class com.android.launcher3.IconProvider {
+  public <init>(...);
+}
+-keep class com.android.launcher3.AppFilter {
+  public <init>(...);
+}
+-keep class com.android.launcher3.graphics.DrawableFactory {
+  public <init>(...);
+}
+-keep class com.android.launcher3.logging.UserEventDispatcher {
+  public <init>(...);
+}
+-keep class com.android.launcher3.util.InstantAppResolver {
+  public <init>(...);
+}
+-keep class com.google.android.apps.nexuslauncher.CustomIconProvider {
+  public <init>(...);
+}
+-keep class com.google.android.apps.nexuslauncher.CustomAppFilter {
+  public <init>(...);
+}
+-keep class com.google.android.apps.nexuslauncher.CustomDrawableFactory {
+  public <init>(...);
+}
+-keep class com.google.android.apps.nexuslauncher.CustomAppPredictor {
+  public <init>(...);
+}
+-keep class com.google.android.apps.nexuslauncher.logging.UserEventDispatcherImpl {
+  public <init>(...);
+}
+-keep class com.google.android.apps.nexuslauncher.InstantAppResolverImpl {
+  public <init>(...);
+}
