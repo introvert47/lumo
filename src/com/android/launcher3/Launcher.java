@@ -101,6 +101,7 @@ import com.android.launcher3.dragndrop.DragView;
 import com.android.launcher3.dragndrop.PinItemDragListener;
 import com.android.launcher3.dynamicui.ExtractedColors;
 import com.android.launcher3.dynamicui.WallpaperColorInfo;
+import com.hamza.lumo.theme.LumoColors;
 import com.hamza.lumo.theme.LumoTheme;
 import com.android.launcher3.folder.Folder;
 import com.android.launcher3.folder.FolderIcon;
@@ -1329,6 +1330,23 @@ public class Launcher extends BaseActivity
 
     private void setupOverviewPanel() {
         mOverviewPanel = (ViewGroup) findViewById(R.id.overview_panel);
+        LumoColors lumoColors = LumoTheme.get(this);
+        android.graphics.drawable.GradientDrawable overviewBg =
+                new android.graphics.drawable.GradientDrawable();
+        overviewBg.setColor(lumoColors.surfaceContainerHigh);
+        overviewBg.setCornerRadius(Utilities.pxFromDp(24, getResources().getDisplayMetrics()));
+        mOverviewPanel.setBackground(overviewBg);
+        int[] overviewBtnIds = new int[] {
+                R.id.wallpaper_button, R.id.widget_button, R.id.settings_button
+        };
+        for (int btnId : overviewBtnIds) {
+            TextView btn = findViewById(btnId);
+            if (btn != null) {
+                btn.setTextColor(lumoColors.onSurface);
+                btn.setCompoundDrawableTintList(
+                        android.content.res.ColorStateList.valueOf(lumoColors.onSurfaceVariant));
+            }
+        }
 
         // Bind wallpaper button actions
         View wallpaperButton = findViewById(R.id.wallpaper_button);
