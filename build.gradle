@@ -38,8 +38,23 @@ android {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
                     'proguard.flags'
-            // Signs with the debug key until we add a real keystore.
-            signingConfig signingConfigs.debug
+            def ksPropsFile = rootProject.file('keystore.properties')
+            if (ksPropsFile.exists()) {
+                def ksProps = new Properties()
+                ksPropsFile.withInputStream { ksProps.load(it) }
+                signingConfigs {
+                    release {
+                        storeFile file(ksProps['storeFile'])
+                        storePassword ksProps['storePassword']
+                        keyAlias ksProps['keyAlias']
+                        keyPassword ksProps['keyPassword']
+                    }
+                }
+                signingConfig signingConfigs.release
+            } else {
+                // Fallback to debug key if keystore.properties is absent.
+                signingConfig signingConfigs.debug
+            }
         }
     }
 
