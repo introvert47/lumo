@@ -165,23 +165,13 @@ public class GradientView extends View implements WallpaperColorInfo.OnChangeLis
 
     @Override
     protected void onDraw(Canvas canvas) {
-        Paint paint = mShowScrim ? mPaintWithScrim : mPaintNoScrim;
-
-        float head = 0f;
-        float linearProgress = head + (mProgress * (mShiftScrim ? 0.85f : 1f) * (1f - head));
-        float startMaskY = (1f - linearProgress) * mHeight - mMaskHeight * linearProgress;
-        float interpolatedAlpha = (255 - mAlphaStart) * mAccelerator.getInterpolation(mProgress);
-        paint.setAlpha((int) (mAlphaStart + interpolatedAlpha));
-        float div = (float) Math.floor(startMaskY + mMaskHeight);
-        mAlphaMaskRect.set(0, startMaskY, mWidth, div);
-        mFinalMaskRect.set(0, div, mWidth, mHeight);
-        canvas.drawBitmap(mAlphaGradientMask, null, mAlphaMaskRect, paint);
-        canvas.drawRect(mFinalMaskRect, paint);
-
-        if (DEBUG) {
-            mDebugPaint.setColor(0xFF00FF00);
-            canvas.drawLine(0, startMaskY, mWidth, startMaskY, mDebugPaint);
-            canvas.drawLine(0, startMaskY + mMaskHeight, mWidth, startMaskY + mMaskHeight, mDebugPaint);
+        if (mProgress <= 0f) {
+            return;
+        }
+        int baseAlpha = Color.alpha(mColor1);
+        int drawAlpha = Math.round(baseAlpha * mAccelerator.getInterpolation(mProgress));
+        if (drawAlpha > 0) {
+            canvas.drawColor(ColorUtils.setAlphaComponent(mColor1, drawAlpha));
         }
     }
 
