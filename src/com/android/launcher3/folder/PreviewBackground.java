@@ -39,6 +39,7 @@ import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.Launcher;
 import com.android.launcher3.LauncherAnimUtils;
 import com.android.launcher3.util.Themes;
+import com.hamza.lumo.theme.LumoTheme;
 
 /**
  * This object represents a FolderIcon preview background. It stores drawing / measurement
@@ -92,7 +93,7 @@ public class PreviewBackground {
     private static final float ACCEPT_COLOR_MULTIPLIER = 1.5f;
 
     // Expressed on a scale from 0 to 255.
-    private static final int BG_OPACITY = 160;
+    private static final int BG_OPACITY = 217;
     private static final int MAX_BG_OPACITY = 225;
     private static final int SHADOW_OPACITY = 40;
 
@@ -131,7 +132,7 @@ public class PreviewBackground {
     public void setup(Launcher launcher, View invalidateDelegate,
                       int availableSpace, int topPadding) {
         mInvalidateDelegate = invalidateDelegate;
-        mBgColor = Themes.getAttrColor(launcher, android.R.attr.colorPrimary);
+        mBgColor = LumoTheme.get(launcher).surfaceContainer;
 
         DeviceProfile grid = launcher.getDeviceProfile();
         final int previewSize = grid.folderIconSizePx;
