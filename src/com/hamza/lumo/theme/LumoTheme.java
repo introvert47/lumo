@@ -27,7 +27,23 @@ public final class LumoTheme {
     public static final String KEY_SOURCE = "pref_theme_source";
     public static final String KEY_SEED = "pref_theme_seed";
     public static final String KEY_MODE = "pref_theme_mode";
+    public static final String KEY_STYLE = "pref_theme_style";
+    public static final String KEY_AMOLED = "pref_theme_amoled";
     private static final String KEY_CACHED_WALLPAPER_SEED = "pref_theme_cached_wallpaper_seed";
+
+    public static final String[] STYLE_VALUES = {
+            "tonal_spot", "vibrant", "expressive", "neutral", "monochrome", "rainbow", "fruit_salad"
+    };
+    public static final String[] STYLE_LABELS = {
+            "Tonal Spot", "Vibrant", "Expressive", "Neutral", "Monochrome", "Rainbow", "Fruit Salad"
+    };
+    public static final String[] PRESET_NAMES = {
+            "Lavender", "Ocean", "Teal", "Forest", "Sunset", "Rose", "Slate", "Sand"
+    };
+    public static final int[] PRESET_SEEDS = {
+            0xFF7C5CFF, 0xFF1E88E5, 0xFF1B8A7A, 0xFF2E7D32,
+            0xFFF57C00, 0xFFD81B60, 0xFF546E7A, 0xFFB08D57
+    };
 
     private static final String TAG = "LumoTheme";
     private static LumoColors sCurrent;
@@ -48,19 +64,21 @@ public final class LumoTheme {
 
         String source = prefs.getString(KEY_SOURCE, "wallpaper");
         String mode = prefs.getString(KEY_MODE, "system");
+        String style = prefs.getString(KEY_STYLE, "tonal_spot");
+        boolean amoled = prefs.getBoolean(KEY_AMOLED, false);
         int seed;
         String method;
-        if ("custom".equals(source)) {
+        if ("custom".equals(source) || "preset".equals(source)) {
             seed = prefs.getInt(KEY_SEED, SeedPicker.FALLBACK_SEED);
-            method = "custom";
+            method = source;
         } else {
             seed = seedFromWallpaper(app, prefs);
             method = sLastWallpaperMethod;
         }
         boolean dark = isDark(app, mode);
-        sCurrent = new LumoColors(seed, dark);
-        Log.d(TAG, String.format("source=%s seed=0x%08X mode=%s dark=%b wallpaper=%s",
-                source, seed, mode, dark, method));
+        sCurrent = new LumoColors(seed, dark, style, amoled);
+        Log.d(TAG, String.format("source=%s seed=0x%08X style=%s mode=%s dark=%b amoled=%b wallpaper=%s",
+                source, seed, style, mode, dark, sCurrent.amoled, method));
         return sCurrent;
     }
 

@@ -146,6 +146,12 @@ public class NexusLauncher {
                         if (intent.hasExtra("mode")) {
                             editor.putString(LumoTheme.KEY_MODE, intent.getStringExtra("mode"));
                         }
+                        if (intent.hasExtra("style")) {
+                            editor.putString(LumoTheme.KEY_STYLE, intent.getStringExtra("style"));
+                        }
+                        if (intent.hasExtra("amoled")) {
+                            editor.putBoolean(LumoTheme.KEY_AMOLED, intent.getBooleanExtra("amoled", false));
+                        }
                         editor.apply();
                         LumoTheme.refresh(mLauncher);
                         mLauncher.recreate();
