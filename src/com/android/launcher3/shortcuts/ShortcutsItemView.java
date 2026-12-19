@@ -151,6 +151,8 @@ public class ShortcutsItemView extends PopupItemView implements View.OnLongClick
             if (mSystemShortcutIcons == null) {
                 mSystemShortcutIcons = (LinearLayout) mLauncher.getLayoutInflater().inflate(
                         R.layout.system_shortcut_icons, mContent, false);
+                mSystemShortcutIcons.setBackgroundColor(
+                        LumoTheme.get(getContext()).surfaceContainerHigh);
                 boolean iconsAreBelowShortcuts = mShortcutsLayout.getChildCount() > 0;
                 mContent.addView(mSystemShortcutIcons, iconsAreBelowShortcuts ? -1 : 0);
             }
