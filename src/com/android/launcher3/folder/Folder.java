@@ -25,6 +25,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Rect;
+import android.graphics.drawable.GradientDrawable;
 import android.text.InputType;
 import android.text.Selection;
 import android.util.AttributeSet;
@@ -77,6 +78,8 @@ import com.android.launcher3.pageindicators.PageIndicatorDots;
 import com.android.launcher3.userevent.nano.LauncherLogProto.ContainerType;
 import com.android.launcher3.userevent.nano.LauncherLogProto.Target;
 import com.android.launcher3.util.Thunk;
+import com.hamza.lumo.theme.LumoColors;
+import com.hamza.lumo.theme.LumoTheme;
 import com.android.launcher3.widget.PendingAddShortcutInfo;
 
 import java.util.ArrayList;
@@ -228,6 +231,14 @@ public class Folder extends AbstractFloatingView implements DragSource, View.OnC
         mFolderName = (ExtendedEditText) findViewById(R.id.folder_name);
         mFolderName.setOnBackKeyListener(this);
         mFolderName.setOnFocusChangeListener(this);
+
+        LumoColors c = LumoTheme.get(getContext());
+        GradientDrawable folderBg = new GradientDrawable();
+        folderBg.setColor(c.surfaceContainer);
+        folderBg.setCornerRadius(Utilities.pxFromDp(28, getResources().getDisplayMetrics()));
+        setBackground(folderBg);
+        mFolderName.setTextColor(c.onSurface);
+        mFolderName.setHintTextColor(c.onSurfaceVariant);
 
         if (!Utilities.ATLEAST_MARSHMALLOW) {
             // We disable action mode in older OSes where floating selection menu is not yet

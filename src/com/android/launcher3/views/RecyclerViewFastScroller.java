@@ -36,6 +36,7 @@ import com.android.launcher3.Utilities;
 import com.android.launcher3.config.FeatureFlags;
 import com.android.launcher3.graphics.FastScrollThumbDrawable;
 import com.android.launcher3.util.Themes;
+import com.hamza.lumo.theme.LumoTheme;
 
 /**
  * The track and scrollbar that shows when you scroll the list.
@@ -120,7 +121,7 @@ public class RecyclerViewFastScroller extends View {
 
         mThumbPaint = new Paint();
         mThumbPaint.setAntiAlias(true);
-        mThumbPaint.setColor(Themes.getColorAccent(context));
+        mThumbPaint.setColor(LumoTheme.get(context).primary);
         mThumbPaint.setStyle(Paint.Style.FILL);
 
         Resources res = getResources();

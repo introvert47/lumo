@@ -1,15 +1,19 @@
 package com.google.android.apps.nexuslauncher;
 
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
+import android.preference.PreferenceManager;
 import androidx.core.graphics.ColorUtils;
 import android.view.Menu;
 import android.view.View;
 
 import com.android.launcher3.AppInfo;
+import com.android.launcher3.BuildConfig;
 import com.android.launcher3.Launcher;
 import com.android.launcher3.LauncherCallbacks;
 import com.android.launcher3.LauncherExterns;
@@ -26,6 +30,7 @@ import com.google.android.apps.nexuslauncher.utils.ActionIntentFilter;
 import com.google.android.libraries.gsa.launcherclient.LauncherClient;
 import com.google.android.libraries.gsa.launcherclient.LauncherClientService;
 import com.google.android.libraries.gsa.launcherclient.StaticInteger;
+import com.hamza.lumo.theme.LumoTheme;
 
 import java.io.FileDescriptor;
 import java.io.PrintWriter;
@@ -54,6 +59,7 @@ public class NexusLauncher {
     class NexusLauncherCallbacks implements LauncherCallbacks, SharedPreferences.OnSharedPreferenceChangeListener, WallpaperColorInfo.OnChangeListener {
         private SmartspaceView mSmartspace;
         private final FeedReconnector mFeedReconnector = new FeedReconnector();
+        private BroadcastReceiver mDebugThemeReceiver;
 
         private ItemInfoUpdateReceiver getUpdateReceiver() {
             if (mItemInfoUpdateReceiver == null) {
@@ -119,6 +125,35 @@ public class NexusLauncher {
             instance.addOnChangeListener(this);
             onExtractedColorsChanged(instance);
 
+            if (BuildConfig.DEBUG) {
+                mDebugThemeReceiver = new BroadcastReceiver() {
+                    @Override
+                    public void onReceive(Context context, Intent intent) {
+                        SharedPreferences.Editor editor = PreferenceManager
+                                .getDefaultSharedPreferences(mLauncher.getApplicationContext()).edit();
+                        if (intent.hasExtra("source")) {
+                            editor.putString(LumoTheme.KEY_SOURCE, intent.getStringExtra("source"));
+                        }
+                        if (intent.hasExtra("seed")) {
+                            String seedStr = intent.getStringExtra("seed");
+                            if (seedStr != null) {
+                                int seed = (int) Long.decode(seedStr).longValue();
+                                editor.putInt(LumoTheme.KEY_SEED, seed);
+                            } else {
+                                editor.putInt(LumoTheme.KEY_SEED, intent.getIntExtra("seed", 0));
+                            }
+                        }
+                        if (intent.hasExtra("mode")) {
+                            editor.putString(LumoTheme.KEY_MODE, intent.getStringExtra("mode"));
+                        }
+                        editor.apply();
+                        LumoTheme.refresh(mLauncher);
+                        mLauncher.recreate();
+                    }
+                };
+                mLauncher.registerReceiver(mDebugThemeReceiver, new IntentFilter("com.hamza.lumo.DEBUG_THEME"));
+            }
+
             getUpdateReceiver().onCreate();
         }
 
@@ -153,6 +188,10 @@ public class NexusLauncher {
             Utilities.getPrefs(mLauncher).unregisterOnSharedPreferenceChangeListener(this);
             WallpaperColorInfo.getInstance(mLauncher).removeOnChangeListener(this);
 
+            if (mDebugThemeReceiver != null) {
+                mLauncher.unregisterReceiver(mDebugThemeReceiver);
+                mDebugThemeReceiver = null;
+            }
             getUpdateReceiver().onDestroy();
         }
 
@@ -298,6 +337,7 @@ public class NexusLauncher {
 
         @Override
         public void onExtractedColorsChanged(WallpaperColorInfo wallpaperColorInfo) {
+            LumoTheme.refresh(mLauncher);
             int alpha = mLauncher.getResources().getInteger(R.integer.extracted_color_gradient_alpha);
 
             mUiInformation.putInt("background_color_hint", primaryColor(wallpaperColorInfo, mLauncher, alpha));

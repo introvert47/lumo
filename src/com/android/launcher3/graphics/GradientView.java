@@ -37,6 +37,7 @@ import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.dynamicui.WallpaperColorInfo;
 import com.android.launcher3.util.Themes;
+import com.hamza.lumo.theme.LumoTheme;
 
 /**
  * Draws a translucent radial gradient background from an initial state with progress 0.0 to a
@@ -107,10 +108,9 @@ public class GradientView extends View implements WallpaperColorInfo.OnChangeLis
     }
 
     private void updateColors() {
-        this.mColor1 = ColorUtils.setAlphaComponent(mWallpaperColorInfo.getMainColor(),
-                mAlphaColors);
-        this.mColor2 = ColorUtils.setAlphaComponent(mWallpaperColorInfo.getSecondaryColor(),
-                mAlphaColors);
+        int surface95 = ColorUtils.setAlphaComponent(LumoTheme.get(getContext()).surface, 242);
+        this.mColor1 = surface95;
+        this.mColor2 = surface95;
         if (mWidth + mHeight > 0) {
             createRadialShader();
         }
@@ -141,8 +141,8 @@ public class GradientView extends View implements WallpaperColorInfo.OnChangeLis
                 Shader.TileMode.CLAMP);
         mPaintNoScrim.setShader(shaderNoScrim);
 
-        int color1 = ColorUtils.compositeColors(mScrimColor,mColor1);
-        int color2 = ColorUtils.compositeColors(mScrimColor,mColor2);
+        int color1 = mColor1;
+        int color2 = mColor2;
         RadialGradient shaderWithScrim = new RadialGradient(
                 mWidth * 0.5f,
                 mHeight * gradientCenterY,

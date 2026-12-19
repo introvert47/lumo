@@ -73,6 +73,7 @@ import com.android.launcher3.shortcuts.DeepShortcutView;
 import com.android.launcher3.shortcuts.ShortcutsItemView;
 import com.android.launcher3.util.PackageUserKey;
 import com.android.launcher3.util.Themes;
+import com.hamza.lumo.theme.LumoTheme;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -295,7 +296,7 @@ public class PopupContainerWithArrow extends AbstractFloatingView implements Dra
                     roundedCorners &= ~ROUNDED_BOTTOM_CORNERS;
                     mNotificationItemView.findViewById(R.id.gutter_bottom).setVisibility(VISIBLE);
                 }
-                int backgroundColor = Themes.getAttrColor(mLauncher, R.attr.popupColorTertiary);
+                int backgroundColor = LumoTheme.get(mLauncher).surfaceContainerHigh;
                 mNotificationItemView.setBackgroundWithCorners(backgroundColor, roundedCorners);
 
                 mNotificationItemView.getMainView().setAccessibilityDelegate(mAccessibilityDelegate);
@@ -332,7 +333,7 @@ public class PopupContainerWithArrow extends AbstractFloatingView implements Dra
                 addView(item);
             }
         }
-        int backgroundColor = Themes.getAttrColor(mLauncher, R.attr.popupColorPrimary);
+        int backgroundColor = LumoTheme.get(mLauncher).surfaceContainerHigh;
         mShortcutsItemView.setBackgroundWithCorners(backgroundColor, shortcutsItemRoundedCorners);
         if (numNotifications > 0) {
             mShortcutsItemView.hideShortcuts(mIsAboveIcon, MAX_SHORTCUTS_IF_NOTIFICATIONS);
@@ -602,7 +603,7 @@ public class PopupContainerWithArrow extends AbstractFloatingView implements Dra
             // since the latter expects the arrow which hasn't been added yet.
             PopupItemView itemAttachedToArrow = (PopupItemView)
                     (getChildAt(mIsAboveIcon ? getChildCount() - 1 : 0));
-            arrowPaint.setColor(Themes.getAttrColor(mLauncher, R.attr.popupColorPrimary));
+            arrowPaint.setColor(LumoTheme.get(mLauncher).surfaceContainerHigh);
             // The corner path effect won't be reflected in the shadow, but shouldn't be noticeable.
             int radius = getResources().getDimensionPixelSize(R.dimen.popup_arrow_corner_radius);
             arrowPaint.setPathEffect(new CornerPathEffect(radius));
@@ -706,7 +707,7 @@ public class PopupContainerWithArrow extends AbstractFloatingView implements Dra
             int hiddenShortcutsHeight = 0;
             if (mShortcutsItemView != null) {
                 hiddenShortcutsHeight = mShortcutsItemView.getHiddenShortcutsHeight();
-                int backgroundColor = Themes.getAttrColor(mLauncher, R.attr.popupColorPrimary);
+                int backgroundColor = LumoTheme.get(mLauncher).surfaceContainerHigh;
                 // With notifications gone, all corners of shortcuts item should be rounded.
                 mShortcutsItemView.setBackgroundWithCorners(backgroundColor,
                         ROUNDED_TOP_CORNERS | ROUNDED_BOTTOM_CORNERS);

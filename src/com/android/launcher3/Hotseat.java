@@ -25,6 +25,7 @@ import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import androidx.core.graphics.ColorUtils;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
@@ -40,6 +41,7 @@ import com.android.launcher3.logging.UserEventDispatcher;
 import com.android.launcher3.userevent.nano.LauncherLogProto.ContainerType;
 import com.android.launcher3.userevent.nano.LauncherLogProto.Target;
 import com.android.launcher3.util.Themes;
+import com.hamza.lumo.theme.LumoTheme;
 
 public class Hotseat extends FrameLayout
         implements UserEventDispatcher.LogContainerProvider {
@@ -122,6 +124,11 @@ public class Hotseat extends FrameLayout
         }
 
         resetLayout();
+
+        GradientDrawable dockBg = new GradientDrawable();
+        dockBg.setColor(ColorUtils.setAlphaComponent(LumoTheme.get(getContext()).surfaceContainer, 217));
+        dockBg.setCornerRadius(Utilities.pxFromDp(28, getResources().getDisplayMetrics()));
+        mContent.setBackground(dockBg);
     }
 
     void resetLayout() {

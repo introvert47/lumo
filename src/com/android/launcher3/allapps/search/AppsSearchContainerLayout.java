@@ -17,6 +17,7 @@ package com.android.launcher3.allapps.search;
 
 import android.content.Context;
 import android.graphics.Rect;
+import android.graphics.drawable.GradientDrawable;
 import androidx.dynamicanimation.animation.FloatValueHolder;
 import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
@@ -45,6 +46,8 @@ import com.android.launcher3.discovery.AppDiscoveryItem;
 import com.android.launcher3.discovery.AppDiscoveryUpdateState;
 import com.android.launcher3.graphics.TintedDrawableSpan;
 import com.android.launcher3.util.ComponentKey;
+import com.hamza.lumo.theme.LumoColors;
+import com.hamza.lumo.theme.LumoTheme;
 import java.util.ArrayList;
 
 /**
@@ -107,6 +110,14 @@ public class AppsSearchContainerLayout extends FrameLayout
         spanned.setSpan(new TintedDrawableSpan(getContext(), R.drawable.ic_allapps_search),
                 0, 1, Spannable.SPAN_EXCLUSIVE_INCLUSIVE);
         mSearchInput.setHint(spanned);
+
+        LumoColors c = LumoTheme.get(getContext());
+        GradientDrawable pillBg = new GradientDrawable();
+        pillBg.setColor(c.surfaceContainerHigh);
+        pillBg.setCornerRadius(mSearchBoxHeight / 2f);
+        mSearchInput.setBackground(pillBg);
+        mSearchInput.setTextColor(c.onSurface);
+        mSearchInput.setHintTextColor(c.onSurfaceVariant);
 
         DeviceProfile dp = mLauncher.getDeviceProfile();
         if (!dp.isVerticalBarLayout()) {

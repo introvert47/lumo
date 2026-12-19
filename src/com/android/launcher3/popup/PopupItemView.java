@@ -140,6 +140,6 @@ public abstract class PopupItemView extends FrameLayout {
     }
 
     protected float getBackgroundRadius() {
-        return getResources().getDimensionPixelSize(R.dimen.bg_round_rect_radius);
+        return Utilities.pxFromDp(20, getResources().getDisplayMetrics());
     }
 }

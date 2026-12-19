@@ -13,7 +13,9 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
+import android.graphics.PorterDuff;
 import android.graphics.Rect;
+import android.widget.ImageView;
 import android.net.Uri;
 import android.os.Process;
 import android.util.AttributeSet;
@@ -29,6 +31,8 @@ import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.compat.LauncherAppsCompat;
 import com.android.launcher3.dragndrop.DragLayer;
+import com.hamza.lumo.theme.LumoColors;
+import com.hamza.lumo.theme.LumoTheme;
 
 public class HotseatQsbWidget extends AbstractQsbLayout {
     private boolean mIsDefaultLiveWallpaper;
@@ -68,7 +72,16 @@ public class HotseatQsbWidget extends AbstractQsbLayout {
 
     private void setColors() {
         View.inflate(new ContextThemeWrapper(getContext(), mIsDefaultLiveWallpaper ? R.style.HotseatQsbTheme_Colored : R.style.HotseatQsbTheme), R.layout.qsb_hotseat_content, this);
-        bz(getResources().getColor(mIsDefaultLiveWallpaper ? R.color.qsb_background_hotseat_white : R.color.qsb_background_hotseat_default));
+        LumoColors c = LumoTheme.get(getContext());
+        bz(c.surfaceContainerHigh);
+        ImageView gIcon = findViewById(R.id.g_icon);
+        if (gIcon != null) {
+            gIcon.setColorFilter(c.onSurfaceVariant, PorterDuff.Mode.SRC_IN);
+        }
+        ImageView micIcon = findViewById(R.id.mic_icon);
+        if (micIcon != null) {
+            micIcon.setColorFilter(c.onSurfaceVariant, PorterDuff.Mode.SRC_IN);
+        }
     }
 
     private void openQSB() {

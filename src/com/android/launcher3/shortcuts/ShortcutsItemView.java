@@ -21,11 +21,13 @@ import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.graphics.Point;
+import android.graphics.PorterDuff;
 import android.graphics.Rect;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 
 import com.android.launcher3.AbstractFloatingView;
@@ -44,6 +46,7 @@ import com.android.launcher3.popup.PopupItemView;
 import com.android.launcher3.popup.PopupPopulator;
 import com.android.launcher3.popup.SystemShortcut;
 import com.android.launcher3.userevent.nano.LauncherLogProto;
+import com.hamza.lumo.theme.LumoTheme;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -140,6 +143,10 @@ public class ShortcutsItemView extends PopupItemView implements View.OnLongClick
             mSystemShortcutViews.add(shortcutView);
         }
         if (shortcutType == PopupPopulator.Item.SYSTEM_SHORTCUT_ICON) {
+            if (shortcutView instanceof ImageView) {
+                ((ImageView) shortcutView).setColorFilter(
+                        LumoTheme.get(getContext()).onSurfaceVariant, PorterDuff.Mode.SRC_IN);
+            }
             // System shortcut icons are added to a header that is separate from the full shortcuts.
             if (mSystemShortcutIcons == null) {
                 mSystemShortcutIcons = (LinearLayout) mLauncher.getLayoutInflater().inflate(

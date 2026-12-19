@@ -29,6 +29,8 @@ import com.android.launcher3.Launcher;
 import com.android.launcher3.R;
 import com.android.launcher3.ShortcutInfo;
 import com.android.launcher3.Utilities;
+import com.hamza.lumo.theme.LumoColors;
+import com.hamza.lumo.theme.LumoTheme;
 
 /**
  * A {@link android.widget.FrameLayout} that contains a {@link DeepShortcutView}.
@@ -65,6 +67,12 @@ public class DeepShortcutView extends FrameLayout {
         super.onFinishInflate();
         mBubbleText = findViewById(R.id.bubble_text);
         mIconView = findViewById(R.id.icon);
+        LumoColors c = LumoTheme.get(getContext());
+        mBubbleText.setTextColor(c.onSurface);
+        View divider = findViewById(R.id.divider);
+        if (divider != null) {
+            divider.setBackgroundColor(c.outlineVariant);
+        }
     }
 
     public BubbleTextView getBubbleText() {
