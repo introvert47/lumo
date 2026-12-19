@@ -30,4 +30,6 @@
 
 ## Build Commands
 - Debug APK: `gradlew assembleAospDebug` → `build/outputs/apk/aosp/debug/launcher-aosp-debug.apk`
-- Release APK: `gradlew assembleAospRelease` → `build/outputs/apk/aosp/release/launcher-aosp-release.apk`
+- Release APK: `gradlew assembleAospRelease` → `build/outputs/apk/aosp/release/launcher-aosp-release.apk` (also copied to `releases/lumo-0.1.0.apk`, gitignored)
+- Release signing: configured via `keystore.properties` (gitignored) pointing to `C:\Users\Samra\lumo-keystore\lumo-release.jks` (falls back to debug key if absent).
+
