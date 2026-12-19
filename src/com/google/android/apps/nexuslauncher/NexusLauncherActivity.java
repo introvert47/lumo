@@ -13,6 +13,8 @@ import com.android.launcher3.config.FeatureFlags;
 import com.android.launcher3.util.ComponentKeyMapper;
 import com.android.launcher3.util.ViewOnDrawExecutor;
 import com.google.android.libraries.gsa.launcherclient.LauncherClient;
+import com.hamza.lumo.theme.LumoColors;
+import com.hamza.lumo.theme.LumoTheme;
 
 import java.util.List;
 
@@ -21,6 +23,7 @@ public class NexusLauncherActivity extends Launcher {
     private NexusLauncher mLauncher;
     private boolean mIsReload;
     private String mThemeHints;
+    private LumoColors mAppliedLumoColors;
 
     public NexusLauncherActivity() {
         mLauncher = new NexusLauncher(this);
@@ -37,6 +40,7 @@ public class NexusLauncherActivity extends Launcher {
         }
 
         super.onCreate(savedInstanceState);
+        mAppliedLumoColors = LumoTheme.get(this);
 
         if (mIsReload = prefs.getBoolean(PREF_IS_RELOAD, false)) {
             prefs.edit().remove(PREF_IS_RELOAD).apply();
@@ -53,7 +57,8 @@ public class NexusLauncherActivity extends Launcher {
     @Override
     public void onStart() {
         super.onStart();
-        boolean themeChanged = !mThemeHints.equals(themeHints());
+        boolean themeChanged = !mThemeHints.equals(themeHints())
+                || mAppliedLumoColors != LumoTheme.get(this);
         if (FeatureFlags.QSB_ON_FIRST_SCREEN != showSmartspace() || themeChanged) {
             if (themeChanged) {
                 WallpaperManagerCompat.getInstance(this).updateAllListeners();

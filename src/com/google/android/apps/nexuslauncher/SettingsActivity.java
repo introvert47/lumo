@@ -16,8 +16,10 @@ import android.content.res.Resources;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.PreferenceFragment;
+import android.preference.PreferenceManager;
 import android.preference.SwitchPreference;
 import android.preference.TwoStatePreference;
 import android.text.TextUtils;
@@ -26,6 +28,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import com.android.launcher3.R;
+import com.hamza.lumo.theme.LumoTheme;
 
 public class SettingsActivity extends com.android.launcher3.SettingsActivity implements PreferenceFragment.OnPreferenceStartFragmentCallback {
     public final static String ICON_PACK_PREF = "pref_icon_pack";
@@ -91,6 +94,14 @@ public class SettingsActivity extends com.android.launcher3.SettingsActivity imp
             mIconPackPref.setOnPreferenceChangeListener(this);
 
             findPreference(SHOW_PREDICTIONS_PREF).setOnPreferenceChangeListener(this);
+
+            ListPreference themeModePref = (ListPreference) findPreference(LumoTheme.KEY_MODE);
+            if (themeModePref != null) {
+                String currentMode = PreferenceManager.getDefaultSharedPreferences(mContext)
+                        .getString(LumoTheme.KEY_MODE, "system");
+                themeModePref.setValue(currentMode);
+                themeModePref.setOnPreferenceChangeListener(this);
+            }
         }
 
         private String getDisplayGoogleTitle() {
@@ -124,6 +135,13 @@ public class SettingsActivity extends com.android.launcher3.SettingsActivity imp
         @Override
         public boolean onPreferenceChange(Preference preference, final Object newValue) {
             switch (preference.getKey()) {
+                case LumoTheme.KEY_MODE:
+                    PreferenceManager.getDefaultSharedPreferences(mContext.getApplicationContext())
+                            .edit()
+                            .putString(LumoTheme.KEY_MODE, String.valueOf(newValue))
+                            .apply();
+                    LumoTheme.refresh(mContext);
+                    return true;
                 case ENABLE_MINUS_ONE_PREF:
                     if (PixelBridge.isInstalled(getActivity())) {
                         return true;

@@ -112,7 +112,7 @@ public class LauncherIcons {
                 scale = normalizer.getScale(icon, null, dr.getIconMask(), outShape);
                 if (FeatureFlags.LEGACY_ICON_TREATMENT &&
                         !outShape[0]){
-                    Drawable wrappedIcon = wrapToAdaptiveIconDrawable(context, icon, scale);
+                    Drawable wrappedIcon = wrapToAdaptiveIconDrawable(context, icon, scale * 1.10f);
                     if (wrappedIcon != icon) {
                         icon = wrappedIcon;
                         scale = normalizer.getScale(icon, null, null, null);
@@ -166,7 +166,7 @@ public class LauncherIcons {
                 scale = normalizer.getScale(icon, iconBounds, dr.getIconMask(), outShape);
                 if (Utilities.ATLEAST_OREO && FeatureFlags.LEGACY_ICON_TREATMENT &&
                         !outShape[0]) {
-                    Drawable wrappedIcon = wrapToAdaptiveIconDrawable(context, icon, scale);
+                    Drawable wrappedIcon = wrapToAdaptiveIconDrawable(context, icon, scale * 1.10f);
                     if (wrappedIcon != icon) {
                         icon = wrappedIcon;
                         scale = normalizer.getScale(icon, iconBounds, null, null);

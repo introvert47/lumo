@@ -85,10 +85,13 @@ public final class LumoTheme {
             WallpaperColorInfo wci = WallpaperColorInfo.getInstance(app);
             int mainColor = wci.getMainColor();
             int secondaryColor = wci.getSecondaryColor();
+            double mainChroma = isUsableSeed(mainColor) ? Hct.fromInt(mainColor).getChroma() : -1;
+            double secChroma = isUsableSeed(secondaryColor) ? Hct.fromInt(secondaryColor).getChroma() : -1;
             int picked = pickHigherChroma(mainColor, secondaryColor);
             if (isUsableSeed(picked)) {
-                sLastWallpaperMethod = String.format("WallpaperColorInfo(main=0x%08X,sec=0x%08X)",
-                        mainColor, secondaryColor);
+                sLastWallpaperMethod = String.format(
+                        "WallpaperColorInfo(main=0x%08X[c=%.1f],sec=0x%08X[c=%.1f],chosen=0x%08X)",
+                        mainColor, mainChroma, secondaryColor, secChroma, picked);
                 prefs.edit().putInt(KEY_CACHED_WALLPAPER_SEED, picked).apply();
                 return picked;
             }

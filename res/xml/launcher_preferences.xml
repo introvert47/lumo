@@ -67,12 +67,12 @@
         />
 
     <ListPreference
-        android:key="pref_override_theme"
+        android:key="pref_theme_mode"
         android:title="@string/theme_title"
         android:summary="%s"
         android:entries="@array/theme_override_names"
         android:entryValues="@array/theme_override_values"
-        android:defaultValue=""
+        android:defaultValue="system"
         android:persistent="true" />
 
     <ListPreference
