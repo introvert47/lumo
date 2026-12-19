@@ -103,6 +103,7 @@ import com.android.launcher3.dynamicui.ExtractedColors;
 import com.android.launcher3.dynamicui.WallpaperColorInfo;
 import com.hamza.lumo.theme.LumoColors;
 import com.hamza.lumo.theme.LumoTheme;
+import com.hamza.lumo.motion.LumoMotion;
 import com.android.launcher3.folder.Folder;
 import com.android.launcher3.folder.FolderIcon;
 import com.android.launcher3.keyboard.CustomActionsPopup;
@@ -2672,6 +2673,9 @@ public class Launcher extends BaseActivity
 
     @TargetApi(Build.VERSION_CODES.M)
     public Bundle getActivityLaunchOptions(View v) {
+        if (LumoMotion.getScale(this) <= 0f) {
+            return null;
+        }
         if (Utilities.ATLEAST_MARSHMALLOW) {
             int left = 0, top = 0;
             int width = v.getMeasuredWidth(), height = v.getMeasuredHeight();

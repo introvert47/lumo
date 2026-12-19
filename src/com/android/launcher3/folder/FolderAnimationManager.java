@@ -41,6 +41,7 @@ import com.android.launcher3.anim.PropertyResetListener;
 import com.android.launcher3.anim.RoundedRectRevealOutlineProvider;
 import com.android.launcher3.dragndrop.DragLayer;
 import com.android.launcher3.util.Themes;
+import com.hamza.lumo.motion.LumoMotion;
 import com.hamza.lumo.theme.LumoTheme;
 
 import java.util.List;
@@ -102,11 +103,10 @@ public class FolderAnimationManager {
 
         mIsOpening = isOpening;
 
-        mDuration = mFolder.mMaterialExpandDuration;
+        mDuration = (int) LumoMotion.duration(mContext, 300);
         mDelay = mContext.getResources().getInteger(R.integer.config_folderDelay);
 
-        mFolderInterpolator = AnimationUtils.loadInterpolator(mContext,
-                R.interpolator.folder_interpolator);
+        mFolderInterpolator = LumoMotion.emphasizedDecelerate();
         mLargeFolderPreviewItemOpenInterpolator = AnimationUtils.loadInterpolator(mContext,
                 R.interpolator.large_folder_preview_item_open_interpolator);
         mLargeFolderPreviewItemCloseInterpolator = AnimationUtils.loadInterpolator(mContext,

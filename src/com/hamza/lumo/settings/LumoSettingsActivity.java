@@ -351,8 +351,8 @@ public class LumoSettingsActivity extends Activity {
         swatches.setGravity(Gravity.CENTER_VERTICAL);
         swatchCard.addView(swatches);
 
-        int swSize = dp(30);
-        int swMargin = dp(6);
+        int swSize = dp(26);
+        int swMargin = dp(5);
         for (int i = 0; i < LumoTheme.PRESET_SEEDS.length; i++) {
             final int seed = LumoTheme.PRESET_SEEDS[i];
             View dot = new View(this);

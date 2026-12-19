@@ -35,6 +35,7 @@ import com.android.launcher3.userevent.nano.LauncherLogProto.ContainerType;
 import com.android.launcher3.util.SystemUiController;
 import com.android.launcher3.util.Themes;
 import com.android.launcher3.util.TouchController;
+import com.hamza.lumo.motion.LumoMotion;
 
 import java.lang.reflect.InvocationTargetException;
 
@@ -467,8 +468,9 @@ public class AllAppsTransitionController implements TouchController, SwipeDetect
 
         ObjectAnimator driftAndAlpha = ObjectAnimator.ofFloat(this, "progress",
                 mProgress, 0f);
-        driftAndAlpha.setDuration(mAnimationDuration);
-        driftAndAlpha.setInterpolator(interpolator);
+        long scaledDuration = LumoMotion.duration(mLauncher, mAnimationDuration);
+        driftAndAlpha.setDuration(scaledDuration);
+        driftAndAlpha.setInterpolator(LumoMotion.emphasizedDecelerate());
         animationOut.play(driftAndAlpha);
 
         animationOut.addListener(new AnimatorListenerAdapter() {

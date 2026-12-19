@@ -51,6 +51,7 @@ import com.android.launcher3.graphics.HolographicOutlineHelper;
 import com.android.launcher3.graphics.IconPalette;
 import com.android.launcher3.graphics.PreloadIconDrawable;
 import com.android.launcher3.model.PackageItemInfo;
+import com.hamza.lumo.motion.LumoMotion;
 
 import java.text.NumberFormat;
 
@@ -278,6 +279,7 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver {
 
         switch (event.getAction()) {
             case MotionEvent.ACTION_DOWN:
+                LumoMotion.springPress(this, true);
                 // So that the pressed outline is visible immediately on setStayPressed(),
                 // we pre-create it on ACTION_DOWN (it takes a small but perceptible amount of time
                 // to create it)
@@ -292,6 +294,7 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver {
                 break;
             case MotionEvent.ACTION_CANCEL:
             case MotionEvent.ACTION_UP:
+                LumoMotion.springPress(this, false);
                 // If we've touched down and up on an item, and it's still not "pressed", then
                 // destroy the pressed outline
                 if (!isPressed()) {

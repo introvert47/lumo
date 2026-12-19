@@ -35,6 +35,7 @@ import com.android.launcher3.anim.PropertyListBuilder;
 import com.android.launcher3.config.FeatureFlags;
 import com.android.launcher3.dragndrop.DragLayer;
 import com.android.launcher3.util.Thunk;
+import com.hamza.lumo.motion.LumoMotion;
 
 /**
  * A convenience class to update a view's visibility state after an alpha animation.
@@ -371,10 +372,17 @@ public class WorkspaceStateTransitionAnimation {
                 if (states.overviewToWorkspace) {
                     overviewPanelAlpha.setInterpolator(new DecelerateInterpolator(2));
                 } else if (states.workspaceToOverview) {
-                    overviewPanelAlpha.setInterpolator(null);
+                    overviewPanelAlpha.setInterpolator(LumoMotion.emphasizedDecelerate());
+                    float slidePx = Utilities.pxFromDp(24, mLauncher.getResources().getDisplayMetrics());
+                    overviewPanel.setTranslationY(slidePx);
+                    Animator overviewSlide = ObjectAnimator.ofFloat(overviewPanel, View.TRANSLATION_Y, slidePx, 0f);
+                    overviewSlide.setInterpolator(LumoMotion.emphasizedDecelerate());
+                    overviewSlide.setDuration(LumoMotion.duration(mLauncher, 250));
+                    mStateAnimator.play(overviewSlide);
                 }
 
-                overviewPanelAlpha.setDuration(duration);
+                overviewPanelAlpha.setDuration(states.workspaceToOverview
+                        ? LumoMotion.duration(mLauncher, 250) : duration);
                 mStateAnimator.play(overviewPanelAlpha);
             }
 

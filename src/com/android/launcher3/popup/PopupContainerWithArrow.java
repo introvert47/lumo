@@ -73,6 +73,7 @@ import com.android.launcher3.shortcuts.DeepShortcutView;
 import com.android.launcher3.shortcuts.ShortcutsItemView;
 import com.android.launcher3.util.PackageUserKey;
 import com.android.launcher3.util.Themes;
+import com.hamza.lumo.motion.LumoMotion;
 import com.hamza.lumo.theme.LumoTheme;
 
 import java.lang.annotation.Retention;
@@ -359,8 +360,8 @@ public class PopupContainerWithArrow extends AbstractFloatingView implements Dra
 
         final AnimatorSet openAnim = LauncherAnimUtils.createAnimatorSet();
         final Resources res = getResources();
-        final long revealDuration = (long) res.getInteger(R.integer.config_popupOpenCloseDuration);
-        final TimeInterpolator revealInterpolator = new AccelerateDecelerateInterpolator();
+        final long revealDuration = LumoMotion.duration(getContext(), 220);
+        final TimeInterpolator revealInterpolator = LumoMotion.emphasizedDecelerate();
 
         // Rectangular reveal.
         int itemsTotalHeight = 0;
@@ -384,6 +385,32 @@ public class PopupContainerWithArrow extends AbstractFloatingView implements Dra
         fadeIn.setDuration(revealDuration);
         fadeIn.setInterpolator(revealInterpolator);
         openAnim.play(fadeIn);
+
+        setScaleX(0.8f);
+        setScaleY(0.8f);
+        Animator scaleX = ObjectAnimator.ofFloat(this, SCALE_X, 0.8f, 1f);
+        Animator scaleY = ObjectAnimator.ofFloat(this, SCALE_Y, 0.8f, 1f);
+        scaleX.setDuration(revealDuration);
+        scaleY.setDuration(revealDuration);
+        scaleX.setInterpolator(revealInterpolator);
+        scaleY.setInterpolator(revealInterpolator);
+        openAnim.play(scaleX);
+        openAnim.play(scaleY);
+
+        long staggerMs = LumoMotion.duration(getContext(), 20);
+        if (mShortcutsItemView != null && staggerMs > 0) {
+            android.view.ViewGroup shortcutsGroup = mShortcutsItemView.findViewById(R.id.shortcuts);
+            if (shortcutsGroup != null) {
+                for (int i = 0; i < shortcutsGroup.getChildCount(); i++) {
+                    View row = shortcutsGroup.getChildAt(i);
+                    row.setAlpha(0f);
+                    Animator rowFade = ObjectAnimator.ofFloat(row, ALPHA, 0f, 1f);
+                    rowFade.setStartDelay(i * staggerMs);
+                    rowFade.setDuration(revealDuration);
+                    openAnim.play(rowFade);
+                }
+            }
+        }
 
         // Animate the arrow.
         mArrow.setScaleX(0);
@@ -904,8 +931,8 @@ public class PopupContainerWithArrow extends AbstractFloatingView implements Dra
 
         final AnimatorSet closeAnim = LauncherAnimUtils.createAnimatorSet();
         final Resources res = getResources();
-        final long revealDuration = (long) res.getInteger(R.integer.config_popupOpenCloseDuration);
-        final TimeInterpolator revealInterpolator = new AccelerateDecelerateInterpolator();
+        final long revealDuration = LumoMotion.duration(getContext(), 220);
+        final TimeInterpolator revealInterpolator = LumoMotion.emphasizedDecelerate();
 
         // Rectangular reveal (reversed).
         int itemsTotalHeight = 0;
