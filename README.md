@@ -6,7 +6,7 @@ It is free, open source, and runs on Android 8.0 and newer. It is made and teste
 
 | App list | Floating menu | Widgets | Settings |
 |---|---|---|---|
-| <img src="drawer.jpg" width="200"> | <img src="floating_menu.jpg" width="200"> | <img src="widgets.jpg" width="200"> | <img src="settings.png" width="200"> |
+| <img src="WhatsApp%20Image%202026-12-27%20at%203.10.42%20PM.jpeg" width="200"> | <img src="WhatsApp%20Image%202026-12-27%20at%203.10.48%20PM.jpeg" width="200"> | <img src="WhatsApp%20Image%202026-12-27%20at%203.13.55%20PM.jpeg" width="200"> | <img src="1798366254628_image.png" width="200"> |
 
 ## What you get
 
