@@ -6,7 +6,7 @@ It is free, open source, and runs on Android 8.0 and newer. It is made and teste
 
 | App list | Floating menu | Widgets | Settings |
 |---|---|---|---|
-| <img src="docs/screenshots/drawer.jpg" width="200"> | <img src="docs/screenshots/floating_menu.jpg" width="200"> | <img src="docs/screenshots/widgets.jpg" width="200"> | <img src="docs/screenshots/settings.png" width="200"> |
+| <img src="drawer.jpg" width="200"> | <img src="floating_menu.jpg" width="200"> | <img src="widgets.jpg" width="200"> | <img src="settings.png" width="200"> |
 
 ## What you get
 
