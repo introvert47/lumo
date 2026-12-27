@@ -1,49 +1,49 @@
 # Lumo
 
-Lumo is an updated version of **Rootless Pixel Launcher** by Amir Zaidi, which is itself built on the Android Open Source Project's Launcher3. It keeps the compact Pixel layout that made Rootless good: five icons in the dock, no wasted space. On top of that it adds Material You colours, twelve widgets, its own settings screen and smart search.
+Lumo is a home screen launcher for Android that brings the Pixel look to phones that never had it. It keeps a clean, compact layout with five icons in the dock, and adds Material You colours, widgets and search, even on Android 8.
 
-It runs on Android 8.0 and newer. It is made and tested on a Huawei P Smart (Android 8.0).
+It is free, open source, and runs on Android 8.0 and newer. It is made and tested on a Huawei P Smart.
 
-| Home | Drawer | Settings | Theme & style |
+| App list | Floating menu | Widgets | Settings |
 |---|---|---|---|
-| <img src="docs/screenshots/home.png" width="180"> | <img src="docs/screenshots/drawer.png" width="180"> | <img src="docs/screenshots/settings_main.png" width="180"> | <img src="docs/screenshots/settings_theme.png" width="180"> |
+| <img src="docs/screenshots/drawer.jpg" width="200"> | <img src="docs/screenshots/floating_menu.jpg" width="200"> | <img src="docs/screenshots/widgets.jpg" width="200"> | <img src="docs/screenshots/settings.png" width="200"> |
 
-## What is new compared with Rootless Pixel Launcher
+## What you get
 
-- **Smart search in the drawer.** Type `12*8` or `15% of 200` and tap the result to copy it. Type a web address, email or phone number and the row below the search box opens, emails or dials it. Anything else searches the web with the engine you choose.
-- **Material You colours on Android 8**, from your wallpaper, a preset or your own colour, with light, dark and AMOLED black.
-- **Twelve widgets** in your theme colours, resizable down to one cell.
-- **Floating menu** you can shape: choose its buttons and sliders. It runs as an accessibility service, so it shows no notification.
-- **Pixel-style long-press menu** and settings built into the launcher.
-- **Weather without an account**, from Open-Meteo.
-- **More control:** home grid, icon and label size, dock icons, drawer columns, hidden apps, icon shapes, icon packs, backup and restore.
+### Search
+Swipe up and type. Web suggestions appear on top and matching apps below them. The search box also does sums (`12*8`, `15% of 200`), converts units (`5 km to mi`), starts timers (`timer 5 min`) and opens web addresses, emails and phone numbers.
 
-## Widgets
+### Your colours
+Take colours from your wallpaper, pick a preset, or set your own accent, background and text. Light, dark and pure black are all there, with nine colour styles and three contrast levels.
 
-Clock, cookie clock, analog clock, at a glance, weather, date, calendar, battery, music, quick toggles, note and search.
+### Floating menu
+A small handle that stays on screen over any app, with volume, brightness, torch and shortcuts. Choose its shape, size, colours and which buttons it shows.
 
-Widget colours can follow your theme, use the blue Pixel phones start with, or use a colour you pick for widgets only.
+### Widgets
+Clock, cookie clock, analog clock, at a glance, weather, date, calendar, battery, music, quick toggles, note and search. They follow your theme or use their own colour, with round, soft or square corners.
+
+### Home screen and app list
+- Drawer folders and hidden apps
+- Home screen lock
+- Grid, icon size, label size, icon shape and icon packs
+- Pixel-style long-press menu
+- Weather with no account needed
+- Backup and restore for your settings
 
 ## Install
 
-Download the latest APK from the [Releases](https://github.com/introvert47/lumo/releases) page, open it, and allow installs from your browser if asked. Press Home and choose Lumo.
+1. Download the latest APK from [Releases](https://github.com/introvert47/lumo/releases).
+2. Open it, and allow installs from your browser if Android asks.
+3. Press Home and choose Lumo.
 
-## Notes
+## Privacy and permissions
 
-- **Music widget** needs notification access to read the song title. Buttons work without it.
-- **Floating menu** needs you to turn on "Lumo floating menu" once in Android's Accessibility settings. Lumo does not read your screen.
-- Lumo is early software. Please report bugs in [Issues](https://github.com/introvert47/lumo/issues).
+- **Web suggestions** send what you type to Google, or to DuckDuckGo if you use another search engine. Turn them off in Settings > App list.
+- **Calendar access** is only for showing your next event in At a Glance.
+- **Notification access** lets the music widget show the song title. Its buttons work without it.
+- **Accessibility service** is needed for the floating menu. Lumo does not read your screen.
 
-## Build
-
-See [BUILD.md](BUILD.md).
-
-```bash
-./gradlew assembleAospDebug
-./gradlew assembleAospRelease
-```
-
-For a signed release build, create `keystore.properties` in the project root with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Without it the build uses the debug key.
+Lumo is early software. Please report bugs in [Issues](https://github.com/introvert47/lumo/issues).
 
 ## Credits and licence
 
