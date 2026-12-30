@@ -1,4 +1,4 @@
-# Lumo v0.8.2
+# Lumo v0.8.3
 
 ## New
 - Redesigned widget list.

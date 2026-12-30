@@ -7,7 +7,7 @@ Repo: github.com/introvert47/lumo. Test phone: Huawei P Smart, Android 8.0, weak
 minSdk 26, targetSdk 36, compileSdk 36, AGP 8.9.1.
 
 ## Version
-- Current: **0.8.2, versionCode 12** (built and verified as `build/outputs/apk/aosp/release/lumo.apk`).
+- Current: **0.8.3, versionCode 13** (built and verified as `build/outputs/apk/aosp/release/lumo.apk`).
 - Next: bump versionName/versionCode in `build.gradle` and add a new section at the top of `RELEASE_NOTES.md`.
 
 ## How we work
