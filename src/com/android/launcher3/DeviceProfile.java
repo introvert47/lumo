@@ -463,7 +463,8 @@ public class DeviceProfile {
     }
 
     public void updateAppsViewNumCols() {
-        allAppsNumCols = allAppsNumPredictiveCols = inv.numColumns;
+        allAppsNumCols = allAppsNumPredictiveCols =
+                inv.lumoDrawerColumns > 0 ? inv.lumoDrawerColumns : inv.numColumns;
     }
 
     /** Returns the width and height of the search bar, ignoring any padding. */

@@ -108,7 +108,10 @@ public class GradientView extends View implements WallpaperColorInfo.OnChangeLis
     }
 
     private void updateColors() {
-        int surface95 = ColorUtils.setAlphaComponent(LumoTheme.get(getContext()).surface, 242);
+        int surface95 = ColorUtils.setAlphaComponent(LumoTheme.get(getContext()).surface,
+                Math.round(2.55f * Integer.parseInt(android.preference.PreferenceManager
+                        .getDefaultSharedPreferences(getContext().getApplicationContext())
+                        .getString("pref_drawer_opacity", "95"))));
         this.mColor1 = surface95;
         this.mColor2 = surface95;
         if (mWidth + mHeight > 0) {

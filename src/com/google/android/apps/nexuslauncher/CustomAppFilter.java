@@ -7,6 +7,7 @@ import android.os.UserHandle;
 
 import com.android.launcher3.BuildConfig;
 import com.android.launcher3.Launcher;
+import com.android.launcher3.LauncherAppState;
 import com.android.launcher3.LauncherModel;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.compat.UserManagerCompat;
@@ -27,12 +28,42 @@ public class CustomAppFilter extends NexusAppFilter {
     @Override
     public boolean shouldShowApp(ComponentName componentName, UserHandle user) {
         if (componentName.getPackageName().equals(BuildConfig.APPLICATION_ID)) {
-            return false;
+            // Hide Lumo's own screens from the drawer, but let its widgets into the widget picker.
+            return componentName.getClassName().startsWith("com.hamza.lumo.widgets.");
         }
         if (CustomIconUtils.usingValidPack(mContext)) {
             return !isHiddenApp(mContext, new ComponentKey(componentName, user));
         }
+        // No icon pack: still honour apps the user hid on purpose.
+        if (getHiddenApps(mContext).contains(new ComponentKey(componentName, user).toString())) {
+            return false;
+        }
         return super.shouldShowApp(componentName, user);
+    }
+
+    /** True if the user hid this app (used by Lumo Settings). */
+    public static boolean isHidden(Context context, ComponentName componentName) {
+        return isHiddenApp(context,
+                new ComponentKey(componentName, android.os.Process.myUserHandle()));
+    }
+
+    /** Hide or show an app in the drawer without needing a Launcher context. */
+    public static void setHidden(Context context, ComponentName componentName, boolean hidden) {
+        ComponentKey key = new ComponentKey(componentName, android.os.Process.myUserHandle());
+        String comp = key.toString();
+        Set<String> hiddenApps = getHiddenApps(context);
+        while (hiddenApps.contains(comp)) {
+            hiddenApps.remove(comp);
+        }
+        if (hidden != CustomIconUtils.isPackProvider(context, componentName.getPackageName())) {
+            hiddenApps.add(comp);
+        }
+        setHiddenApps(context, hiddenApps);
+
+        LauncherModel model = LauncherAppState.getInstance(context).getModel();
+        for (UserHandle user : UserManagerCompat.getInstance(context).getUserProfiles()) {
+            model.onPackagesReload(user);
+        }
     }
 
     static void resetAppFilter(Context context) {

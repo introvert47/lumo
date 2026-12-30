@@ -30,9 +30,6 @@ public class AppWidgetResizeFrame extends FrameLayout
 
     private static final Rect sTmpRect = new Rect();
 
-    // Represents the cell size on the grid in the two orientations.
-    private static Point[] sCellSize;
-
     private static final int HANDLE_COUNT = 4;
     private static final int INDEX_LEFT = 0;
     private static final int INDEX_TOP = 1;
@@ -246,6 +243,19 @@ public class AppWidgetResizeFrame extends FrameLayout
      *  Based on the current deltas, we determine if and how to resize the widget.
      */
     private void resizeWidgetIfNeeded(boolean onDismiss) {
+        // The widget can be rebound or removed while the frame is open. Saving it then would
+        // write a position for a screen it is no longer on.
+        if (mWidgetView.getParent() != mCellLayout.getShortcutsAndWidgets()) return;
+        try {
+            resizeWidget(onDismiss);
+        } catch (RuntimeException e) {
+            // A failed resize must not take the launcher down.
+            com.hamza.lumo.CrashLog.record(getContext(), e);
+            mCellLayout.markCellsAsOccupiedForView(mWidgetView);
+        }
+    }
+
+    private void resizeWidget(boolean onDismiss) {
         float xThreshold = mCellLayout.getCellWidth();
         float yThreshold = mCellLayout.getCellHeight();
 
@@ -325,14 +335,10 @@ public class AppWidgetResizeFrame extends FrameLayout
     }
 
     public static Rect getWidgetSizeRanges(Context context, int spanX, int spanY, Rect rect) {
-        if (sCellSize == null) {
-            InvariantDeviceProfile inv = LauncherAppState.getIDP(context);
-
-            // Initiate cell sizes.
-            sCellSize = new Point[2];
-            sCellSize[0] = inv.landscapeProfile.getCellSize();
-            sCellSize[1] = inv.portraitProfile.getCellSize();
-        }
+        // Not cached: the grid can change in settings while the process stays alive.
+        InvariantDeviceProfile inv = LauncherAppState.getIDP(context);
+        Point land = inv.landscapeProfile.getCellSize();
+        Point port = inv.portraitProfile.getCellSize();
 
         if (rect == null) {
             rect = new Rect();
@@ -340,12 +346,12 @@ public class AppWidgetResizeFrame extends FrameLayout
         final float density = context.getResources().getDisplayMetrics().density;
 
         // Compute landscape size
-        int landWidth = (int) ((spanX * sCellSize[0].x) / density);
-        int landHeight = (int) ((spanY * sCellSize[0].y) / density);
+        int landWidth = (int) ((spanX * land.x) / density);
+        int landHeight = (int) ((spanY * land.y) / density);
 
         // Compute portrait size
-        int portWidth = (int) ((spanX * sCellSize[1].x) / density);
-        int portHeight = (int) ((spanY * sCellSize[1].y) / density);
+        int portWidth = (int) ((spanX * port.x) / density);
+        int portHeight = (int) ((spanY * port.y) / density);
         rect.set(portWidth, landHeight, landWidth, portHeight);
         return rect;
     }
@@ -556,6 +562,9 @@ public class AppWidgetResizeFrame extends FrameLayout
          */
         public int applyDeltaAndBound(boolean moveStart, boolean moveEnd, int delta,
                 int minSize, int maxEnd, IntRange out) {
+            // A minimum above the current size or the grid (possible after a grid change) would
+            // push the widget off the screen.
+            minSize = Math.min(minSize, Math.min(size(), maxEnd));
             applyDelta(moveStart, moveEnd, delta, out);
             if (out.start < 0) {
                 out.start = 0;

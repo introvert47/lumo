@@ -70,18 +70,44 @@ public class CustomAppPredictor extends UserEventDispatcher implements SharedPre
             "com.google.android.talk"
     };
 
+    private static final ComponentName NONE = new ComponentName("lumo.none", "None");
+    private final java.util.Map<String, ComponentName> mPlaceholderCache =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private long mCleanedAt;
+
     public CustomAppPredictor(Context context) {
         mContext = context;
         mAppFilter = AppFilter.newInstance(mContext);
         mPrefs = Utilities.getPrefs(context);
         mPrefs.registerOnSharedPreferenceChangeListener(this);
         mPackageManager = context.getPackageManager();
+        // Look the placeholder apps up once, off the UI thread, so the first drawer swipe is not slow.
+        new Thread(() -> {
+            for (String placeHolder : PLACE_HOLDERS) {
+                placeholderComponent(placeHolder);
+            }
+        }).start();
+    }
+
+    private ComponentName placeholderComponent(String packageName) {
+        ComponentName cached = mPlaceholderCache.get(packageName);
+        if (cached == null) {
+            Intent intent = mPackageManager.getLaunchIntentForPackage(packageName);
+            cached = intent != null && intent.getComponent() != null ? intent.getComponent() : NONE;
+            mPlaceholderCache.put(packageName, cached);
+        }
+        return cached == NONE ? null : cached;
     }
 
     List<ComponentKeyMapper<AppInfo>> getPredictions() {
         List<ComponentKeyMapper<AppInfo>> list = new ArrayList<>();
         if (isPredictorEnabled()) {
-            clearNonExistentPackages();
+            long now = android.os.SystemClock.elapsedRealtime();
+            if (now - mCleanedAt > 5 * 60 * 1000L) {
+                mCleanedAt = now;
+                mPlaceholderCache.clear();
+                clearNonExistentPackages();
+            }
 
             List<String> predictionList = new ArrayList<>(getStringSetCopy());
 
@@ -98,9 +124,9 @@ public class CustomAppPredictor extends UserEventDispatcher implements SharedPre
 
             for (int i = 0; i < PLACE_HOLDERS.length && list.size() < MAX_PREDICTIONS; i++) {
                 String placeHolder = PLACE_HOLDERS[i];
-                Intent intent = mPackageManager.getLaunchIntentForPackage(placeHolder);
-                if (intent != null) {
-                    ComponentName componentInfo = intent.getComponent();
+                ComponentName cachedComponent = placeholderComponent(placeHolder);
+                if (cachedComponent != null) {
+                    ComponentName componentInfo = cachedComponent;
                     if (componentInfo != null) {
                         ComponentKey key = new ComponentKey(componentInfo, Process.myUserHandle());
                         if (!predictionList.contains(key.toString())) {
@@ -215,8 +241,10 @@ public class CustomAppPredictor extends UserEventDispatcher implements SharedPre
             }
         }
 
-        edit.putStringSet(PREDICTION_SET, predictionSet);
-        edit.apply();
+        if (predictionSet.size() != originalSet.size()) {
+            edit.putStringSet(PREDICTION_SET, predictionSet);
+            edit.apply();
+        }
     }
 
     private Set<String> getStringSetCopy() {

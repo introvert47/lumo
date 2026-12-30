@@ -124,6 +124,10 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
     /**
      * Sets the current set of apps.
      */
+    public void refreshFolders() {
+        mApps.refreshFolders();
+    }
+
     public void setApps(List<AppInfo> apps) {
         mApps.setApps(apps);
     }
@@ -186,6 +190,10 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
     /**
      * Focuses the search field and begins an app search.
      */
+    public com.android.launcher3.util.ComponentKey topSearchResult() {
+        return mApps.topSearchResult();
+    }
+
     public void startAppsSearch() {
         mSearchUiManager.startAppsSearch();
     }

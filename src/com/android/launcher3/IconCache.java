@@ -485,6 +485,15 @@ public class IconCache {
         info.contentDescription = entry.contentDescription;
         info.iconBitmap = entry.icon == null ? getDefaultIcon(info.user) : entry.icon;
         info.usingLowResIcon = entry.isLowResIcon;
+        if (info.itemType == LauncherSettings.Favorites.ITEM_TYPE_APPLICATION
+                && info.getTargetComponent() != null) {
+            String name = com.hamza.lumo.home.AppNames.get(
+                    mContext, info.getTargetComponent(), info.user);
+            if (name != null) {
+                info.title = name;
+                info.contentDescription = name;
+            }
+        }
     }
 
     public synchronized Bitmap getDefaultIcon(UserHandle user) {

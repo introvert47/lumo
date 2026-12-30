@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumo_widget_clock">Lumo clock</string>
+    <string name="lumo_widget_cookie">Lumo cookie clock</string>
+    <string name="lumo_widget_glance">Lumo at a glance</string>
+    <string name="lumo_widget_weather">Lumo weather</string>
+    <string name="lumo_widget_date">Lumo date</string>
+    <string name="lumo_widget_battery">Lumo battery</string>
+    <string name="lumo_widget_search">Lumo search</string>
+    <string name="lumo_widget_search_hint">Search</string>
+    <string name="lumo_floating_channel">Floating menu</string>
+    <string name="lumo_floating_notification">Lumo</string>
+    <string name="lumo_widget_analog">Lumo analog clock</string>
+    <string name="lumo_widget_calendar">Lumo calendar</string>
+    <string name="lumo_widget_toggles">Lumo quick toggles</string>
+    <string name="lumo_a11y_name">Lumo floating menu</string>
+    <string name="lumo_a11y_description">Shows the Lumo floating button over other apps and presses Back, Home, Recents and the notification shade for you. Lumo does not read your screen.</string>
+    <string name="lumo_widget_music">Lumo music</string>
+    <string name="lumo_widget_note">Lumo note</string>
+</resources>

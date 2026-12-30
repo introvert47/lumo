@@ -88,6 +88,8 @@ public class AlphabeticalAppsList {
         public int position;
         // The type of this item
         public int viewType;
+        /** Text of a web suggestion row. */
+        public String suggestion;
 
         /** App-only properties */
         // The section name of this app.  Note that there can be multiple items with different
@@ -128,6 +130,29 @@ public class AlphabeticalAppsList {
             item.sectionName = sectionName;
             item.appInfo = appInfo;
             item.appIndex = appIndex;
+            return item;
+        }
+
+        public static AdapterItem asFolderRow(int pos) {
+            AdapterItem item = new AdapterItem();
+            item.viewType = AllAppsGridAdapter.VIEW_TYPE_FOLDERS;
+            item.position = pos;
+            return item;
+        }
+
+        public static AdapterItem asSuggestion(int pos, String text) {
+            AdapterItem item = new AdapterItem();
+            item.viewType = AllAppsGridAdapter.VIEW_TYPE_SUGGESTION;
+            item.position = pos;
+            item.suggestion = text;
+            return item;
+        }
+
+        public static AdapterItem asHeader(int pos, String title) {
+            AdapterItem item = new AdapterItem();
+            item.viewType = AllAppsGridAdapter.VIEW_TYPE_HEADER;
+            item.position = pos;
+            item.suggestion = title;
             return item;
         }
 
@@ -276,6 +301,43 @@ public class AlphabeticalAppsList {
 
     boolean shouldShowEmptySearch() {
         return hasNoFilteredResults() && !isAppDiscoveryRunning() && mDiscoveredApps.isEmpty();
+    }
+
+    private String mWebQuery;
+
+    /** The text in the search box, for web suggestions; null when not searching. */
+    public void setWebQuery(String query) {
+        mWebQuery = query;
+    }
+
+    private List<String> mShownSuggestions = new ArrayList<>();
+
+    private int addSuggestions(int position) {
+        final String query = mWebQuery;
+        List<String> found = com.hamza.lumo.home.WebSuggestions.get(mLauncher, query, () -> {
+            // Ignore an answer for text that has since changed.
+            if (query != null && query.equals(mWebQuery)) {
+                updateAdapterItems();
+            }
+        });
+        if (found == null) {
+            // Still loading. Keep the old rows that still match, so the apps below don't jump.
+            String typed = query.trim().toLowerCase();
+            found = new ArrayList<>();
+            for (String old : mShownSuggestions) {
+                if (old.toLowerCase().startsWith(typed)) found.add(old);
+            }
+        }
+        mShownSuggestions = found;
+        for (String text : found) {
+            mAdapterItems.add(AdapterItem.asSuggestion(position++, text));
+        }
+        return position;
+    }
+
+    /** The first app in the current search results, or null. */
+    public ComponentKey topSearchResult() {
+        return mSearchResults == null || mSearchResults.isEmpty() ? null : mSearchResults.get(0);
     }
 
     /**
@@ -466,6 +528,50 @@ public class AlphabeticalAppsList {
         }
     }
 
+    private List<com.hamza.lumo.home.DrawerFolders.Folder> mFolders = new ArrayList<>();
+    private final List<List<AppInfo>> mFolderApps = new ArrayList<>();
+    private String mFoldersShown = "[]";
+
+    public List<com.hamza.lumo.home.DrawerFolders.Folder> getFolders() {
+        return mFolders;
+    }
+
+    public List<List<AppInfo>> getFolderApps() {
+        return mFolderApps;
+    }
+
+    /** Rebuilds the list if the folders were edited in Settings. */
+    public void refreshFolders() {
+        if (!mFoldersShown.equals(com.hamza.lumo.home.DrawerFolders.raw(mLauncher))) {
+            updateAdapterItems();
+        }
+    }
+
+    /** Loads the folders and returns the components that live in one. */
+    private java.util.Set<String> loadFolders() {
+        mFoldersShown = com.hamza.lumo.home.DrawerFolders.raw(mLauncher);
+        mFolders = new ArrayList<>();
+        mFolderApps.clear();
+        java.util.Set<String> inFolder = new java.util.HashSet<>();
+        for (com.hamza.lumo.home.DrawerFolders.Folder folder
+                : com.hamza.lumo.home.DrawerFolders.load(mLauncher)) {
+            List<AppInfo> apps = new ArrayList<>();
+            for (AppInfo info : mApps) {
+                String component = info.componentName.flattenToString();
+                if (info.user.equals(Process.myUserHandle()) && folder.apps.contains(component)) {
+                    apps.add(info);
+                    inFolder.add(component);
+                }
+            }
+            // An empty folder (its apps were uninstalled) is not shown.
+            if (!apps.isEmpty()) {
+                mFolders.add(folder);
+                mFolderApps.add(apps);
+            }
+        }
+        return inFolder;
+    }
+
     private void refillAdapterItems() {
         String lastSectionName = null;
         FastScrollSectionInfo lastFastScrollerSectionInfo = null;
@@ -517,7 +623,33 @@ public class AlphabeticalAppsList {
 
         // Recreate the filtered and sectioned apps (for convenience for the grid layout) from the
         // ordered set of sections
+        java.util.Set<String> inFolder = loadFolders();
+        if (!hasFilter() && !mFolders.isEmpty()) {
+            mAdapterItems.add(AdapterItem.asFolderRow(position++));
+        }
+        // Searching shows apps only. A sum, timer, link or setting gets one row above them, and the
+        // web section appears only for people who switch it on.
+        if (hasFilter() && !isAppDiscoveryRunning() && mDiscoveredApps.isEmpty()) {
+            boolean web = com.hamza.lumo.home.WebSuggestions.enabled(mLauncher);
+            if (web) {
+                mAdapterItems.add(AdapterItem.asHeader(position++, "Web"));
+            }
+            if (web || com.hamza.lumo.home.SmartSearch.resolve(mWebQuery) != null) {
+                mAdapterItems.add(AdapterItem.asMarketSearch(position++));
+            }
+            if (web) {
+                position = addSuggestions(position);
+                if (!getFiltersAppInfos().isEmpty()) {
+                    mAdapterItems.add(AdapterItem.asHeader(position++, "Apps"));
+                }
+            }
+        }
         for (AppInfo info : getFiltersAppInfos()) {
+            // Foldered apps leave the A-Z list but are still found by search.
+            if (!hasFilter() && info.user.equals(Process.myUserHandle())
+                    && inFolder.contains(info.componentName.flattenToString())) {
+                continue;
+            }
             String sectionName = getAndUpdateCachedSectionName(info.title);
 
             // Create a new section if the section names do not match
@@ -554,14 +686,8 @@ public class AlphabeticalAppsList {
                 if (!isAppDiscoveryRunning()) {
                     mAdapterItems.add(AdapterItem.asMarketSearch(position++));
                 }
-            } else {
-                // Append the search market item
-                if (hasNoFilteredResults()) {
-                    mAdapterItems.add(AdapterItem.asEmptySearch(position++));
-                } else {
-                    mAdapterItems.add(AdapterItem.asMarketDivider(position++));
-                }
-                mAdapterItems.add(AdapterItem.asMarketSearch(position++));
+            } else if (hasNoFilteredResults()) {
+                mAdapterItems.add(AdapterItem.asEmptySearch(position++));
             }
         }
 

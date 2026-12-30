@@ -76,6 +76,9 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
     public static final int VIEW_TYPE_DISCOVERY_ITEM = 1 << 8;
 
     // Common view type masks
+    public static final int VIEW_TYPE_FOLDERS = 1 << 9;
+    public static final int VIEW_TYPE_SUGGESTION = 1 << 10;
+    public static final int VIEW_TYPE_HEADER = 1 << 11;
     public static final int VIEW_TYPE_MASK_DIVIDER = VIEW_TYPE_SEARCH_MARKET_DIVIDER
             | VIEW_TYPE_PREDICTION_DIVIDER;
     public static final int VIEW_TYPE_MASK_ICON = VIEW_TYPE_ICON
@@ -206,6 +209,9 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
     private String mEmptySearchMessage;
     // The intent to send off to the market app, updated each time the search query changes.
     private Intent mMarketSearchIntent;
+    // Set when the query is a calculation, link, email or phone number (Lumo smart search).
+    private String mSmartLabel;
+    private String mQueryText;
 
     private SpringAnimationHandler<ViewHolder> mSpringAnimationHandler;
 
@@ -264,9 +270,14 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
      * seed the intent for searching the market.
      */
     public void setLastSearchQuery(String query) {
+        mQueryText = query;
         Resources res = mLauncher.getResources();
         mEmptySearchMessage = res.getString(R.string.all_apps_no_search_results, query);
-        mMarketSearchIntent = PackageManagerHelper.getMarketSearchIntent(mLauncher, query);
+        com.hamza.lumo.home.SmartSearch.Result smart = com.hamza.lumo.home.SmartSearch.resolve(query);
+        mSmartLabel = smart == null ? null : smart.label;
+        mMarketSearchIntent = smart == null
+                ? PackageManagerHelper.getMarketSearchIntent(mLauncher, query)
+                : com.hamza.lumo.home.SmartSearchActions.intentFor(mLauncher, smart);
     }
 
     /**
@@ -290,7 +301,10 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
             case VIEW_TYPE_PREDICTION_ICON:
                 BubbleTextView icon = (BubbleTextView) mLayoutInflater.inflate(
                         R.layout.all_apps_icon, parent, false);
-                icon.setTextColor(LumoTheme.get(mLauncher).onSurface);
+                icon.setTextColor(android.preference.PreferenceManager
+                        .getDefaultSharedPreferences(mLauncher.getApplicationContext())
+                        .getBoolean("pref_hide_drawer_labels", false)
+                        ? android.graphics.Color.TRANSPARENT : LumoTheme.get(mLauncher).onSurface);
                 icon.setOnClickListener(mIconClickListener);
                 icon.setOnLongClickListener(mIconLongClickListener);
                 icon.setLongPressTimeout(ViewConfiguration.getLongPressTimeout());
@@ -299,6 +313,24 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
                 // Ensure the all apps icon height matches the workspace icons in portrait mode.
                 icon.getLayoutParams().height = mLauncher.getDeviceProfile().allAppsCellHeightPx;
                 return new ViewHolder(icon);
+            case VIEW_TYPE_HEADER:
+                TextView header = (TextView) mLayoutInflater.inflate(
+                        R.layout.all_apps_search_header, parent, false);
+                header.setTextColor(LumoTheme.get(mLauncher).primary);
+                return new ViewHolder(header);
+            case VIEW_TYPE_SUGGESTION:
+                TextView suggestion = (TextView) mLayoutInflater.inflate(
+                        R.layout.all_apps_search_suggestion, parent, false);
+                suggestion.setTextColor(LumoTheme.get(mLauncher).onSurface);
+                android.graphics.drawable.Drawable glass =
+                        mLauncher.getDrawable(R.drawable.ic_ms_search).mutate();
+                glass.setTint(LumoTheme.get(mLauncher).onSurfaceVariant);
+                int size = Math.round(20 * mLauncher.getResources().getDisplayMetrics().density);
+                glass.setBounds(0, 0, size, size);
+                suggestion.setCompoundDrawablesRelative(glass, null, null, null);
+                return new ViewHolder(suggestion);
+            case VIEW_TYPE_FOLDERS:
+                return new ViewHolder(com.hamza.lumo.home.DrawerFolderViews.row(mLauncher));
             case VIEW_TYPE_DISCOVERY_ITEM:
                 AppDiscoveryItemView appDiscoveryItemView = (AppDiscoveryItemView) mLayoutInflater
                         .inflate(R.layout.all_apps_discovery_item, parent, false);
@@ -343,6 +375,20 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
                 BubbleTextView icon = (BubbleTextView) holder.itemView;
                 icon.applyFromApplicationInfo(info);
                 break;
+            case VIEW_TYPE_HEADER:
+                ((TextView) holder.itemView).setText(
+                        mApps.getAdapterItems().get(position).suggestion);
+                break;
+            case VIEW_TYPE_SUGGESTION:
+                final String text = mApps.getAdapterItems().get(position).suggestion;
+                ((TextView) holder.itemView).setText(text);
+                holder.itemView.setOnClickListener(v -> mLauncher.startActivitySafely(v,
+                        PackageManagerHelper.getMarketSearchIntent(mLauncher, text), null));
+                break;
+            case VIEW_TYPE_FOLDERS:
+                com.hamza.lumo.home.DrawerFolderViews.bind(holder.itemView, mLauncher,
+                        mApps.getFolders(), mApps.getFolderApps());
+                break;
             case VIEW_TYPE_DISCOVERY_ITEM:
                 AppDiscoveryAppInfo appDiscoveryAppInfo = (AppDiscoveryAppInfo)
                         mApps.getAdapterItems().get(position).appInfo;
@@ -357,6 +403,11 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
                 break;
             case VIEW_TYPE_SEARCH_MARKET:
                 TextView searchView = (TextView) holder.itemView;
+                searchView.setAllCaps(false);
+                searchView.setText(mSmartLabel != null ? mSmartLabel
+                        : mQueryText == null
+                        ? mLauncher.getString(R.string.all_apps_search_market_message)
+                        : "Search the web for \u201c" + mQueryText + "\u201d");
                 if (mMarketSearchIntent != null) {
                     searchView.setVisibility(View.VISIBLE);
                 } else {

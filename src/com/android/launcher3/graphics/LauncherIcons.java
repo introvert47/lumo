@@ -307,6 +307,15 @@ public class LauncherIcons {
                 FixedScaleDrawable fsd = ((FixedScaleDrawable) iconWrapper.getForeground());
                 fsd.setDrawable(drawable);
                 fsd.setScale(scale);
+                if ("theme".equals(android.preference.PreferenceManager
+                        .getDefaultSharedPreferences(context.getApplicationContext())
+                        .getString("pref_legacy_icon_bg", "white"))) {
+                    Drawable bg = iconWrapper.getBackground();
+                    if (bg instanceof android.graphics.drawable.ColorDrawable) {
+                        ((android.graphics.drawable.ColorDrawable) bg.mutate())
+                                .setColor(com.hamza.lumo.theme.LumoTheme.get(context).primaryContainer);
+                    }
+                }
                 return (Drawable) iconWrapper;
             }
         } catch (Exception e) {

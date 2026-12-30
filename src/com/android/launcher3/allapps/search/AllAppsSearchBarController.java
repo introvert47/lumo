@@ -120,8 +120,31 @@ public class AllAppsSearchBarController
                     .hideSoftInputFromWindow(v.getWindowToken(), 0);
             return false;
         }
-        return mLauncher.startActivitySafely(v,
-                PackageManagerHelper.getMarketSearchIntent(mLauncher, query), null);
+        // Enter does the obvious thing: the smart action, else the best app, else a web search.
+        com.hamza.lumo.home.SmartSearch.Result smart = com.hamza.lumo.home.SmartSearch.resolve(query);
+        if (smart != null && smart.kind != com.hamza.lumo.home.SmartSearch.Kind.SETTING) {
+            return mLauncher.startActivitySafely(v,
+                    com.hamza.lumo.home.SmartSearchActions.intentFor(mLauncher, smart), null);
+        }
+        com.android.launcher3.util.ComponentKey top = mLauncher.getAppsView().topSearchResult();
+        if (top != null) {
+            try {
+                com.android.launcher3.compat.LauncherAppsCompat.getInstance(mLauncher)
+                        .startActivityForProfile(top.componentName, top.user, null, null);
+                com.hamza.lumo.home.AppUsage.record(mLauncher, top.componentName);
+                return true;
+            } catch (RuntimeException e) {
+                // The app was removed or disabled just now: carry on below.
+            }
+        }
+        // No app matched: open the settings page if the word names one.
+        if (smart != null) {
+            return mLauncher.startActivitySafely(v,
+                    com.hamza.lumo.home.SmartSearchActions.intentFor(mLauncher, smart), null);
+        }
+        // Enter searches the web only for people who switched web search on.
+        return !com.hamza.lumo.home.WebSuggestions.enabled(mLauncher) || mLauncher.startActivitySafely(
+                v, PackageManagerHelper.getMarketSearchIntent(mLauncher, query), null);
     }
 
     @Override

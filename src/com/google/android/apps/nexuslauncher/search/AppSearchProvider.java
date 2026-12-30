@@ -209,10 +209,14 @@ public class AppSearchProvider extends ContentProvider
             }
             final ArrayList<AppInfo> list = new ArrayList<>();
             final List<AppInfo> data = DefaultAppSearchAlgorithm.getApps(mApp.getContext(), mAllAppsList.data);
+            final java.util.Map<AppInfo, Integer> scores = new java.util.HashMap<>();
             final DefaultAppSearchAlgorithm.StringMatcher instance = DefaultAppSearchAlgorithm.StringMatcher.getInstance();
 
             for (final AppInfo appInfo : data) {
-                if (DefaultAppSearchAlgorithm.matches(appInfo, this.mQuery, instance)) {
+                int score = com.hamza.lumo.home.AppMatch.score(appInfo.title.toString(), this.mQuery,
+                        DefaultAppSearchAlgorithm.matches(appInfo, this.mQuery, instance));
+                if (score < com.hamza.lumo.home.AppMatch.NONE) {
+                    scores.put(appInfo, score);
                     list.add(appInfo);
                     if (!appInfo.usingLowResIcon) {
                         continue;
@@ -222,6 +226,13 @@ public class AppSearchProvider extends ContentProvider
             }
 
             Collections.sort(list, new AppInfoComparator(this.mApp.getContext()));
+            // Best match, then most opened. The sort is stable, so ties stay alphabetical.
+            final Context context = this.mApp.getContext();
+            Collections.sort(list, (a, b) -> {
+                int byMatch = scores.get(a) - scores.get(b);
+                return byMatch != 0 ? byMatch : com.hamza.lumo.home.AppUsage.count(context, b.componentName)
+                        - com.hamza.lumo.home.AppUsage.count(context, a.componentName);
+            });
             return list;
         }
 

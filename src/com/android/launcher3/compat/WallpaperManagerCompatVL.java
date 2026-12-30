@@ -110,7 +110,8 @@ public class WallpaperManagerCompatVL extends WallpaperManagerCompat {
             public void onReceive(Context context, Intent intent) {
                 handleResult(intent.getStringExtra(KEY_COLORS));
             }
-        }, new IntentFilter(ACTION_EXTRACTION_COMPLETE), permission, new Handler());
+        }, new IntentFilter(ACTION_EXTRACTION_COMPLETE), permission, new Handler(),
+                4 /* Context.RECEIVER_NOT_EXPORTED */);
     }
 
     @Nullable

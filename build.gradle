@@ -1,18 +1,18 @@
 plugins {
-    id 'com.android.application' version '8.7.2'
+    id 'com.android.application' version '8.9.1'
     id 'com.google.protobuf' version '0.9.4'
 }
 
 android {
     namespace 'com.android.launcher3'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         // Android 8.0 (API 26) and up. The Huawei P Smart ships with 8.0.
         minSdk 26
-        targetSdk 27
-        versionCode 1
-        versionName "0.1.0"
+        targetSdk 36
+        versionCode 12
+        versionName "0.8.2"
     }
 
     compileOptions {
@@ -32,7 +32,7 @@ android {
     buildTypes {
         debug {
             minifyEnabled false
-            applicationIdSuffix ".debug"
+            // No applicationIdSuffix: debug builds update the installed app instead of cloning it.
         }
         release {
             minifyEnabled true

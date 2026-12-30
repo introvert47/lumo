@@ -201,6 +201,7 @@ public class WidgetsListAdapter extends Adapter<WidgetsRowViewHolder> {
                 row.getChildAt(2*i - 1).setVisibility(View.VISIBLE);
             }
         }
+        com.hamza.lumo.home.WidgetPickerStyle.apply((ViewGroup) holder.itemView);
     }
 
     @Override

@@ -32,13 +32,11 @@
     -->
     <permission
         android:name="${applicationId}.permission.READ_SETTINGS"
-        android:permissionGroup="android.permission-group.SYSTEM_TOOLS"
         android:protectionLevel="signature"
         android:label="@string/permlab_read_settings"
         android:description="@string/permdesc_read_settings"/>
     <permission
         android:name="${applicationId}.permission.WRITE_SETTINGS"
-        android:permissionGroup="android.permission-group.SYSTEM_TOOLS"
         android:protectionLevel="signature"
         android:label="@string/permlab_write_settings"
         android:description="@string/permdesc_write_settings"/>
@@ -50,9 +48,19 @@
 
     <!-- Custom -->
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- A launcher has to list every installed app. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
 
     <application
+        android:enableOnBackInvokedCallback="false"
         android:backupAgent="com.android.launcher3.LauncherBackupAgent"
         android:fullBackupOnly="true"
         android:fullBackupContent="@xml/backupscheme"
@@ -69,7 +77,7 @@
         Main launcher activity. When extending only change the name, and keep all the
         attributes and intent filters the same
         -->
-        <activity
+        <activity android:exported="true"
             android:name="com.google.android.apps.nexuslauncher.NexusLauncherActivity"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher_round"
@@ -98,20 +106,102 @@
         -->
         <activity
             android:name="com.hamza.lumo.settings.LumoSettingsActivity"
-            android:label="Lumo Settings"
-            android:icon="@mipmap/ic_settings"
-            android:roundIcon="@mipmap/ic_settings"
+            android:label="Lumo settings"
+            android:exported="true"
             android:theme="@android:style/Theme.Material.NoActionBar"
             android:autoRemoveFromRecents="true">
             <intent-filter>
                 <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
         </activity>
+
+        <!-- Widgets -->
+        <receiver android:name="com.hamza.lumo.widgets.LumoClockWidget" android:label="@string/lumo_widget_clock" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/lumo_widget_clock" />
+        </receiver>
+        <receiver android:name="com.hamza.lumo.widgets.LumoGlanceWidget" android:label="@string/lumo_widget_glance" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/lumo_widget_glance" />
+        </receiver>
+        <receiver android:name="com.hamza.lumo.widgets.LumoBatteryWidget" android:label="@string/lumo_widget_battery" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/lumo_widget_battery" />
+        </receiver>
+        <receiver android:name="com.hamza.lumo.widgets.LumoSearchWidget" android:label="@string/lumo_widget_search" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/lumo_widget_search" />
+        </receiver>
+        <receiver android:name="com.hamza.lumo.widgets.LumoCookieWidget" android:label="@string/lumo_widget_cookie" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/lumo_widget_cookie" />
+        </receiver>
+        <receiver android:name="com.hamza.lumo.widgets.LumoWeatherWidget" android:label="@string/lumo_widget_weather" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/lumo_widget_weather" />
+        </receiver>
+        <receiver android:name="com.hamza.lumo.widgets.LumoDateWidget" android:label="@string/lumo_widget_date" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/lumo_widget_date" />
+        </receiver>
+        <receiver android:name="com.hamza.lumo.widgets.LumoAnalogWidget" android:label="@string/lumo_widget_analog" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/lumo_widget_analog" />
+        </receiver>
+        <receiver android:name="com.hamza.lumo.widgets.LumoCalendarWidget" android:label="@string/lumo_widget_calendar" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/lumo_widget_calendar" />
+        </receiver>
+        <receiver android:name="com.hamza.lumo.widgets.LumoTogglesWidget" android:label="@string/lumo_widget_toggles" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/lumo_widget_toggles" />
+        </receiver>
+        <receiver android:name="com.hamza.lumo.widgets.LumoMusicWidget" android:label="@string/lumo_widget_music" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/lumo_widget_music" />
+        </receiver>
+        <receiver android:name="com.hamza.lumo.widgets.LumoNoteWidget" android:label="@string/lumo_widget_note" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/lumo_widget_note" />
+        </receiver>
+        <receiver android:name="com.hamza.lumo.widgets.LumoToggleReceiver" android:exported="false" />
+        <service
+            android:name="com.hamza.lumo.widgets.LumoMediaListener"
+            android:label="@string/lumo_a11y_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+        <activity
+            android:name="com.hamza.lumo.home.CopyActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" />
+        <activity
+            android:name="com.hamza.lumo.widgets.LumoNoteActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <receiver android:name="com.hamza.lumo.widgets.LumoWidgetRefreshReceiver" android:exported="false" />
+
+        <!-- Floating quick menu -->
+        <service
+            android:name="com.hamza.lumo.floating.FloatingMenuService"
+            android:label="@string/lumo_a11y_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:process=":floating"
+            android:stopWithTask="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/lumo_accessibility_service" />
+        </service>
 
         <!--
         The settings provider contains Home's data, like the workspace favorites. The permissions
@@ -128,7 +218,7 @@
         <!--
         Pixel
         -->
-        <activity
+        <activity android:exported="true"
             android:name="com.google.android.apps.nexuslauncher.search.AppLaunchActivity"
             android:theme="@android:style/Theme.NoDisplay">
             <intent-filter android:priority="1">
@@ -139,12 +229,12 @@
                     android:scheme="content"/>
             </intent-filter>
         </activity>
-        <receiver android:name="com.google.android.apps.nexuslauncher.qsb.OPAStatusReceiver" android:permission="android.permission.CAPTURE_AUDIO_HOTWORD">
+        <receiver android:exported="true" android:name="com.google.android.apps.nexuslauncher.qsb.OPAStatusReceiver" android:permission="android.permission.CAPTURE_AUDIO_HOTWORD">
             <intent-filter>
                 <action android:name="com.google.android.systemui.OPA_ENABLED" />
             </intent-filter>
         </receiver>
-        <receiver android:name="com.google.android.apps.nexuslauncher.smartspace.SmartspaceBroadcastReceiver">
+        <receiver android:exported="true" android:name="com.google.android.apps.nexuslauncher.smartspace.SmartspaceBroadcastReceiver">
             <intent-filter>
                 <action android:name="com.google.android.apps.nexuslauncher.UPDATE_SMARTSPACE" />
             </intent-filter>

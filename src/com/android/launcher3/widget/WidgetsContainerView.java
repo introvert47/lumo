@@ -105,6 +105,14 @@ public class WidgetsContainerView extends BaseContainerView
     // Returns views used for launcher transitions.
     //
 
+    @Override
+    protected void updateBackground(int left, int top, int right, int bottom) {
+        super.updateBackground(left, top, right, bottom);
+        int surface = com.hamza.lumo.theme.LumoTheme.get(getContext()).surface;
+        getRevealView().getBackground().mutate().setTint(surface);
+        getContentView().getBackground().mutate().setTint(surface);
+    }
+
     public void scrollToTop() {
         mRecyclerView.scrollToPosition(0);
     }

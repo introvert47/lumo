@@ -154,13 +154,21 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver {
         int display = a.getInteger(R.styleable.BubbleTextView_iconDisplay, DISPLAY_WORKSPACE);
         int defaultIconSize = grid.iconSizePx;
         if (display == DISPLAY_WORKSPACE) {
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, grid.iconTextSizePx);
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, grid.iconTextSizePx
+                    * com.hamza.lumo.home.LumoGrid.scale(context, "pref_label_scale"));
             setCompoundDrawablePadding(grid.iconDrawablePaddingPx);
             boolean wpDark = LumoTheme.isWallpaperDark(context);
             setTextColor(wpDark ? Color.WHITE : 0xFF1C1B1F);
             if (wpDark) {
                 setShadowLayer(4f, 0f, 1.5f, 0x80000000);
             } else {
+                setShadowLayer(0f, 0f, 0f, 0);
+            }
+            if (android.preference.PreferenceManager
+                    .getDefaultSharedPreferences(context.getApplicationContext())
+                    .getBoolean("pref_hide_home_labels", false)) {
+                // User chose to hide home screen labels.
+                setTextColor(Color.TRANSPARENT);
                 setShadowLayer(0f, 0f, 0f, 0);
             }
         } else if (display == DISPLAY_ALL_APPS) {

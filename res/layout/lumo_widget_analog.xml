@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/lumo_widget_cookie" />
+    <AnalogClock android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="26dp" android:dial="@drawable/lumo_clock_dial" android:hand_hour="@drawable/lumo_clock_hour" android:hand_minute="@drawable/lumo_clock_minute" />
+</FrameLayout>

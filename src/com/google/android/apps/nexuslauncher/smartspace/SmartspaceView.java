@@ -34,6 +34,7 @@ import com.android.launcher3.popup.PopupContainerWithArrow;
 import com.android.launcher3.popup.SystemShortcut;
 import com.android.launcher3.util.Themes;
 import com.hamza.lumo.theme.LumoTheme;
+import com.hamza.lumo.weather.LumoWeather;
 import com.google.android.apps.nexuslauncher.DynamicIconProvider;
 import com.google.android.apps.nexuslauncher.graphics.IcuDateTextView;
 
@@ -172,13 +173,35 @@ public class SmartspaceView extends FrameLayout implements ISmartspace, ValueAni
             mTitleWeatherText.setText(e.dO.getTitle());
             mTitleWeatherIcon.setImageBitmap(e.dO.getIcon());
         } else {
-            mTitleWeatherContent.setVisibility(View.GONE);
             mTitleSeparator.setVisibility(View.GONE);
+            showLumoWeather();
         }
 
         if (!Utilities.ATLEAST_NOUGAT) {
             mClockView.onVisibilityAggregated(true);
         }
+    }
+
+    /** Our own weather line under the date (Open-Meteo, city chosen in Lumo settings). */
+    private void showLumoWeather() {
+        final Context ctx = getContext();
+        LumoWeather.Data w = LumoWeather.cached(ctx);
+        if (w == null) {
+            mTitleWeatherContent.setVisibility(View.GONE);
+        } else {
+            int tint = LumoTheme.isWallpaperDark(ctx) ? android.graphics.Color.WHITE : 0xFF1C1B1F;
+            mTitleWeatherContent.setVisibility(View.VISIBLE);
+            mTitleWeatherContent.setOnClickListener(null);
+            mTitleWeatherContent.setClickable(false);
+            mTitleWeatherText.setText(LumoWeather.tempText(ctx, w) + "  " + LumoWeather.label(w.code));
+            mTitleWeatherIcon.setImageResource(LumoWeather.iconRes(w.code, w.day));
+            mTitleWeatherIcon.setColorFilter(tint);
+        }
+        LumoWeather.refreshIfStale(ctx, () -> post(() -> {
+            if (dq != null && LumoWeather.cached(ctx) != null) {
+                showLumoWeather();
+            }
+        }));
     }
 
     private void loadViews() {

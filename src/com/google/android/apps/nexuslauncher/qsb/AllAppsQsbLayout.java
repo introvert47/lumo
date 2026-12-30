@@ -150,12 +150,7 @@ public class AllAppsQsbLayout extends AbstractQsbLayout implements SearchUiManag
     public void onClick(final View view) {
         super.onClick(view);
         if (view == this && (mFallback == null || mFallback.getVisibility() == View.GONE)) {
-            if (Utilities.ATLEAST_OREO) {
-                final ConfigBuilder config = new ConfigBuilder(this, true);
-                if (mActivity.getGoogleNow().startSearch(config.build(), config.getExtras())) {
-                    return;
-                }
-            }
+            // Always Lumo's own search, so smart search works with or without the Google app.
             startAppsSearch();
         }
     }

@@ -9,7 +9,9 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.View;
@@ -34,6 +36,15 @@ final class LumoSettingsViews {
 
     private LumoSettingsViews() {}
 
+    /** Icon circles are shown on the main settings list only, like Pixel settings. */
+    static boolean sIcons = false;
+
+    private static RippleDrawable flatBackground(LumoColors c) {
+        return new RippleDrawable(
+                ColorStateList.valueOf((c.onSurface & 0x00FFFFFF) | 0x1F000000),
+                null, new ColorDrawable(Color.WHITE));
+    }
+
     static int dp(Context ctx, int dp) {
         return Math.round(dp * ctx.getResources().getDisplayMetrics().density);
     }
@@ -49,6 +60,25 @@ final class LumoSettingsViews {
         return d;
     }
 
+    private static final String ROW = "lumo_row";
+
+    /** Draws each run of neighbouring rows as one rounded card, so related settings read as one. */
+    static void groupRows(LinearLayout content, LumoColors c) {
+        int n = content.getChildCount();
+        for (int i = 0; i < n; i++) {
+            View v = content.getChildAt(i);
+            if (!ROW.equals(v.getTag())) continue;
+            boolean first = i == 0 || !ROW.equals(content.getChildAt(i - 1).getTag());
+            boolean last = i == n - 1 || !ROW.equals(content.getChildAt(i + 1).getTag());
+            Context ctx = content.getContext();
+            v.setBackground(new RippleDrawable(
+                    ColorStateList.valueOf((c.onSurface & 0x00FFFFFF) | 0x1F000000),
+                    cardBackground(ctx, c.surfaceContainer, first, last), null));
+            ((LinearLayout.LayoutParams) v.getLayoutParams()).bottomMargin =
+                    dp(ctx, last ? 4 : 2);
+        }
+    }
+
     static LinearLayout createRowBase(
             Context ctx, LumoColors c, int iconRes, int iconIndex,
             String title, String summary, boolean isFirst, boolean isLast) {
@@ -56,19 +86,17 @@ final class LumoSettingsViews {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setMinimumHeight(dp(ctx, 64));
-        int hPad = dp(ctx, 16);
-        int vPad = dp(ctx, 12);
+        int hPad = dp(ctx, 24);
+        int vPad = dp(ctx, 14);
         row.setPadding(hPad, vPad, hPad, vPad);
-        row.setBackground(cardBackground(ctx, c.surfaceContainer, isFirst, isLast));
+        row.setBackground(flatBackground(c));
+        row.setTag(ROW);
 
         LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        if (!isLast) {
-            rowLp.bottomMargin = dp(ctx, 6);
-        }
         row.setLayoutParams(rowLp);
 
-        if (iconRes != 0) {
+        if (iconRes != 0 && sIcons) {
             int bgCol;
             int fgCol;
             int mod = iconIndex % 3;
@@ -117,7 +145,7 @@ final class LumoSettingsViews {
             TextView sumTv = new TextView(ctx);
             sumTv.setText(summary);
             sumTv.setTextColor(c.onSurfaceVariant);
-            sumTv.setTextSize(13);
+            sumTv.setTextSize(14);
             sumTv.setPadding(0, dp(ctx, 2), 0, 0);
             textCol.addView(sumTv);
         }
@@ -129,17 +157,8 @@ final class LumoSettingsViews {
             String title, String summary, boolean checked, boolean enabled,
             boolean isFirst, boolean isLast, final OnToggleListener listener) {
         LinearLayout row = createRowBase(ctx, c, iconRes, iconIndex, title, summary, isFirst, isLast);
-        final Switch sw = new Switch(ctx);
-        sw.setChecked(checked);
-        sw.setEnabled(enabled);
-        int[][] states = new int[][]{
-                new int[]{android.R.attr.state_checked},
-                new int[]{}
-        };
-        sw.setThumbTintList(new ColorStateList(states, new int[]{c.onPrimary, c.outline}));
-        sw.setTrackTintList(new ColorStateList(states, new int[]{c.primary, c.surfaceVariant}));
-        sw.setClickable(false);
-        sw.setFocusable(false);
+        final M3Switch sw = new M3Switch(ctx, c);
+        sw.setCheckedNow(checked);
         row.addView(sw);
         if (enabled) {
             row.setOnClickListener(v -> {
@@ -151,6 +170,83 @@ final class LumoSettingsViews {
             row.setAlpha(0.5f);
         }
         return row;
+    }
+
+    /** A row with an app icon on the left and a switch on the right. */
+    static View createAppSwitchRow(
+            Context ctx, LumoColors c, Drawable icon, CharSequence label, boolean checked,
+            boolean isFirst, boolean isLast, final OnToggleListener listener) {
+        LinearLayout row = createRowBase(ctx, c, 0, 0, String.valueOf(label), null, isFirst, isLast);
+        ImageView iv = new ImageView(ctx);
+        iv.setImageDrawable(icon);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(ctx, 40), dp(ctx, 40));
+        ilp.setMarginEnd(dp(ctx, 16));
+        row.addView(iv, 0, ilp);
+
+        final M3Switch sw = new M3Switch(ctx, c);
+        sw.setCheckedNow(checked);
+        row.addView(sw);
+        row.setOnClickListener(v -> {
+            boolean next = !sw.isChecked();
+            sw.setChecked(next);
+            if (listener != null) listener.onToggle(next);
+        });
+        return row;
+    }
+
+    /** A row with a title and a Material 3 segmented button underneath. */
+    static View createSegmentedRow(
+            Context ctx, LumoColors c, int iconRes, int iconIndex, String title,
+            String[] labels, String[] values, String current,
+            boolean isFirst, boolean isLast, final OnChoiceListener listener) {
+        LinearLayout row = createRowBase(ctx, c, iconRes, iconIndex, title, null, isFirst, isLast);
+        LinearLayout textCol = (LinearLayout) row.getChildAt(row.getChildCount() - 1);
+
+        LinearLayout group = new LinearLayout(ctx);
+        group.setOrientation(LinearLayout.HORIZONTAL);
+        GradientDrawable outline = new GradientDrawable();
+        outline.setCornerRadius(dp(ctx, 20));
+        outline.setStroke(dp(ctx, 1), c.outline);
+        group.setBackground(outline);
+        for (int i = 0; i < labels.length; i++) {
+            final String value = values[i];
+            final String label = labels[i];
+            boolean selected = value.equals(current);
+            TextView seg = new TextView(ctx);
+            seg.setText(selected ? "\u2713  " + label : label);
+            seg.setTextSize(13);
+            seg.setGravity(Gravity.CENTER);
+            seg.setSingleLine(true);
+            seg.setTextColor(selected ? c.onSecondaryContainer : c.onSurface);
+            if (selected) {
+                GradientDrawable on = new GradientDrawable();
+                on.setColor(c.secondaryContainer);
+                float r = dp(ctx, 20);
+                float left = i == 0 ? r : 0;
+                float right = i == labels.length - 1 ? r : 0;
+                on.setCornerRadii(new float[]{left, left, right, right, right, right, left, left});
+                seg.setBackground(on);
+            }
+            seg.setOnClickListener(v -> {
+                if (listener != null) listener.onSelected(value, label);
+            });
+            group.addView(seg, new LinearLayout.LayoutParams(0, dp(ctx, 40), 1f));
+        }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(ctx, 10);
+        textCol.addView(group, lp);
+        return row;
+    }
+
+    static View createSectionHeader(Context ctx, LumoColors c, String text) {
+        TextView tv = new TextView(ctx);
+        tv.setText(text);
+        tv.setTextColor(c.primary);
+        tv.setTextSize(14);
+        tv.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        tv.setPadding(dp(ctx, 16), dp(ctx, 20), dp(ctx, 16), dp(ctx, 8));
+        return tv;
     }
 
     static View createSliderRow(
@@ -220,6 +316,7 @@ final class LumoSettingsViews {
             item.setGravity(Gravity.CENTER_VERTICAL);
             item.setMinimumHeight(dp(ctx, 52));
             item.setPadding(dp(ctx, 4), dp(ctx, 8), dp(ctx, 4), dp(ctx, 8));
+            item.setBackground(flatBackground(c));
 
             RadioButton rb = new RadioButton(ctx);
             boolean sel = values[i].equals(currentValue);
@@ -251,6 +348,8 @@ final class LumoSettingsViews {
             lp.width = WindowManager.LayoutParams.MATCH_PARENT;
             lp.gravity = Gravity.BOTTOM;
             w.setAttributes(lp);
+            // Slides up from the bottom edge, like the keyboard.
+            w.setWindowAnimations(android.R.style.Animation_InputMethod);
         }
         dialog.show();
     }
@@ -273,7 +372,7 @@ final class LumoSettingsViews {
 
         // Miniature date header
         TextView date = new TextView(ctx);
-        date.setText("Saturday, 19 Dec");
+        date.setText(android.text.format.DateFormat.format("EEEE, d MMM", new java.util.Date()));
         date.setTextColor(c.onSurface);
         date.setTextSize(14);
         date.setGravity(Gravity.CENTER);

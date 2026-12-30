@@ -159,6 +159,9 @@ public final class LumoColorPickerDialog {
 
         @Override
         public boolean onTouchEvent(MotionEvent ev) {
+            if (ev.getAction() == MotionEvent.ACTION_DOWN && getParent() != null) {
+                getParent().requestDisallowInterceptTouchEvent(true);
+            }
             if (ev.getAction() == MotionEvent.ACTION_DOWN || ev.getAction() == MotionEvent.ACTION_MOVE) {
                 float s = Math.max(0f, Math.min(1f, ev.getX() / Math.max(1, getWidth())));
                 float v = 1f - Math.max(0f, Math.min(1f, ev.getY() / Math.max(1, getHeight())));
@@ -203,11 +206,15 @@ public final class LumoColorPickerDialog {
             if (w <= 0 || h <= 0) return;
             canvas.drawRect(0, 0, w, h, mPaint);
             float x = (mHsv[0] / 360f) * w;
-            canvas.drawRect(x - 4, 0, x + 4, h, mThumbPaint);
+            float half = 2f * getResources().getDisplayMetrics().density;
+            canvas.drawRect(x - half, 0, x + half, h, mThumbPaint);
         }
 
         @Override
         public boolean onTouchEvent(MotionEvent ev) {
+            if (ev.getAction() == MotionEvent.ACTION_DOWN && getParent() != null) {
+                getParent().requestDisallowInterceptTouchEvent(true);
+            }
             if (ev.getAction() == MotionEvent.ACTION_DOWN || ev.getAction() == MotionEvent.ACTION_MOVE) {
                 mHsv[0] = Math.max(0f, Math.min(360f, (ev.getX() / Math.max(1, getWidth())) * 360f));
                 invalidate();

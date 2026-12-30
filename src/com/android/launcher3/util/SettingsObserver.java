@@ -61,7 +61,12 @@ public interface SettingsObserver {
         @Override
         public void onChange(boolean selfChange) {
             super.onChange(selfChange);
-            onSettingChanged(Settings.Secure.getInt(mResolver, mKeySetting, 1) == 1);
+            try {
+                onSettingChanged(Settings.Secure.getInt(mResolver, mKeySetting, 1) == 1);
+            } catch (SecurityException e) {
+                // Newer Android hides some settings from apps: keep the default.
+                onSettingChanged(true);
+            }
         }
     }
 

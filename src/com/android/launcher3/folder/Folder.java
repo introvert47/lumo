@@ -287,6 +287,10 @@ public class Folder extends AbstractFloatingView implements DragSource, View.OnC
     public boolean onLongClick(View v) {
         // Return if global dragging is not enabled
         if (!mLauncher.isDraggingEnabled()) return true;
+        if (mLauncher.isHomeLocked()) {
+            mLauncher.showLockedMenu(v);
+            return true;
+        }
         return startDrag(v, new DragOptions());
     }
 

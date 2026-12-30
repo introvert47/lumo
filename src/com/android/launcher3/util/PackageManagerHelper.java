@@ -156,15 +156,10 @@ public class PackageManagerHelper {
      * Creates a new market search intent.
      */
     public static Intent getMarketSearchIntent(Context context, String query) {
-        try {
-            Intent intent = Intent.parseUri(context.getString(R.string.market_search_intent), 0);
-            if (!TextUtils.isEmpty(query)) {
-                intent.setData(
-                        intent.getData().buildUpon().appendQueryParameter("q", query).build());
-            }
-            return intent;
-        } catch (URISyntaxException e) {
-            throw new RuntimeException(e);
-        }
+        // Lumo searches the web from the drawer instead of the Play Store.
+        Intent intent = new Intent(Intent.ACTION_VIEW,
+                com.hamza.lumo.home.SearchEngines.searchUri(context, query));
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return intent;
     }
 }

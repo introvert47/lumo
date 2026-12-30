@@ -269,6 +269,9 @@ public class Launcher extends BaseActivity
 
     private SpannableStringBuilder mDefaultKeySsb = null;
 
+    /** Sent by the Lumo search widget. */
+    public static final String ACTION_LUMO_SEARCH = "com.hamza.lumo.SEARCH";
+
     @Thunk boolean mWorkspaceLoading = true;
 
     private boolean mPaused = true;
@@ -338,6 +341,12 @@ public class Launcher extends BaseActivity
     private PendingRequestArgs mPendingRequestArgs;
 
     private float mLastDispatchTouchEventX = 0.0f;
+    private float mLastRawX = 0.0f;
+    private float mSwipeStartX;
+    private float mSwipeStartY;
+    private long mSwipeStartTime;
+    private boolean mSwipeDownEligible;
+    private float mLastRawY = 0.0f;
 
     public ViewGroupFocusHelper mFocusHandler;
     private boolean mRotationEnabled = false;
@@ -381,6 +390,7 @@ public class Launcher extends BaseActivity
         wallpaperColorInfo.setOnThemeChangeListener(this);
         overrideTheme(wallpaperColorInfo.isDark(), wallpaperColorInfo.supportsDarkText(), wallpaperColorInfo.isTransparent());
         LumoTheme.refresh(this);
+        com.hamza.lumo.widgets.LumoLiveUpdates.start(this);
 
         super.onCreate(savedInstanceState);
 
@@ -1045,6 +1055,9 @@ public class Launcher extends BaseActivity
         mMoveToDefaultScreenFromNewIntent = false;
         updateInteraction(Workspace.State.NORMAL, mWorkspace.getState());
         mWorkspace.onResume();
+        if (mAppsView != null) {
+            mAppsView.refreshFolders();
+        }
 
         // Process any items that were added while Launcher was away.
         InstallShortcutReceiver.disableAndFlushInstallQueue(
@@ -1072,6 +1085,9 @@ public class Launcher extends BaseActivity
 
         super.onPause();
         mPaused = true;
+        // Leaving for recents or another app must not leave a popup or a drawer layer behind.
+        com.hamza.lumo.home.HomeMenu.dismissCurrent();
+        mAppsView.getContentView().setLayerType(View.LAYER_TYPE_NONE, null);
         mDragController.cancelDrag();
         mDragController.resetLastGestureUpTime();
 
@@ -1782,6 +1798,12 @@ public class Launcher extends BaseActivity
             }
         }
         PinItemDragListener.handleDragRequest(this, intent);
+        com.hamza.lumo.home.DrawerFolderViews.dismissOpen();
+
+        if (ACTION_LUMO_SEARCH.equals(intent.getAction()) && mWorkspace != null) {
+            showAppsView(true /* animated */, true /* updatePredictedApps */,
+                    true /* focusSearchBar */);
+        }
 
         if (mLauncherCallbacks != null) {
             mLauncherCallbacks.onNewIntent(intent);
@@ -1852,6 +1874,7 @@ public class Launcher extends BaseActivity
 
     @Override
     public void onDestroy() {
+        com.hamza.lumo.home.DrawerFolderViews.dismissOpen();
         super.onDestroy();
 
         unregisterReceiver(mReceiver);
@@ -2725,6 +2748,9 @@ public class Launcher extends BaseActivity
         if (v != null) {
             intent.setSourceBounds(getViewBounds(v));
         }
+        if (Intent.ACTION_MAIN.equals(intent.getAction())) {
+            com.hamza.lumo.home.AppUsage.record(this, intent.getComponent());
+        }
         try {
             if (Utilities.ATLEAST_MARSHMALLOW
                     && (item instanceof ShortcutInfo)
@@ -2748,10 +2774,64 @@ public class Launcher extends BaseActivity
         return false;
     }
 
+    /** Optional Pixel gesture: swipe down on the home screen to open the notifications. */
+    private void trackSwipeDown(MotionEvent ev) {
+        switch (ev.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                mSwipeStartX = ev.getRawX();
+                mSwipeStartY = ev.getRawY();
+                mSwipeStartTime = ev.getEventTime();
+                mSwipeDownEligible = mState == State.WORKSPACE
+                        && !mDragController.isDragging()
+                        && AbstractFloatingView.getTopOpenView(this) == null
+                        && android.preference.PreferenceManager
+                                .getDefaultSharedPreferences(getApplicationContext())
+                                .getBoolean("pref_swipe_down", false);
+                break;
+            case MotionEvent.ACTION_UP:
+                if (mSwipeDownEligible && mState == State.WORKSPACE
+                        && !mDragController.isDragging()) {
+                    float density = getResources().getDisplayMetrics().density;
+                    float dy = ev.getRawY() - mSwipeStartY;
+                    float dx = Math.abs(ev.getRawX() - mSwipeStartX);
+                    if (dy > 160 * density && dx < dy / 2f
+                            && ev.getEventTime() - mSwipeStartTime < 700) {
+                        com.hamza.lumo.home.HomeMenu.expandNotifications(this);
+                    }
+                }
+                mSwipeDownEligible = false;
+                break;
+            case MotionEvent.ACTION_CANCEL:
+                mSwipeDownEligible = false;
+                break;
+            default:
+                break;
+        }
+    }
+
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
         mLastDispatchTouchEventX = ev.getX();
+        mLastRawX = ev.getRawX();
+        mLastRawY = ev.getRawY();
+        trackSwipeDown(ev);
         return super.dispatchTouchEvent(ev);
+    }
+
+    /** A locked home screen still offers the app's shortcuts; it just can't be dragged. */
+    public void showLockedMenu(View v) {
+        v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+        if (!(v instanceof BubbleTextView)
+                || com.android.launcher3.popup.PopupContainerWithArrow
+                        .showForIcon((BubbleTextView) v) == null) {
+            android.widget.Toast.makeText(this, "Home screen is locked",
+                    android.widget.Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    public boolean isHomeLocked() {
+        return android.preference.PreferenceManager.getDefaultSharedPreferences(this)
+                .getBoolean("pref_lock_home", false);
     }
 
     @Override
@@ -2775,7 +2855,7 @@ public class Launcher extends BaseActivity
                     getUserEventDispatcher().logActionOnContainer(Action.Touch.LONGPRESS,
                             Action.Direction.NONE, ContainerType.WORKSPACE,
                             mWorkspace.getCurrentPage());
-                    showOverviewMode(true);
+                    com.hamza.lumo.home.HomeMenu.show(this, mLastRawX, mLastRawY);
                     mWorkspace.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,
                             HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
                     return true;
@@ -2796,6 +2876,11 @@ public class Launcher extends BaseActivity
             mPendingRequestArgs = null;
         }
 
+        if (itemUnderLongClick != null && isHomeLocked()) {
+            showLockedMenu(itemUnderLongClick);
+            return true;
+        }
+
         // The hotseat touch handling does not go through Workspace, and we always allow long press
         // on hotseat items.
         if (!mDragController.isDragging()) {
@@ -2812,7 +2897,7 @@ public class Launcher extends BaseActivity
                     getUserEventDispatcher().logActionOnContainer(Action.Touch.LONGPRESS,
                             Action.Direction.NONE, ContainerType.WORKSPACE,
                             mWorkspace.getCurrentPage());
-                    showOverviewMode(true);
+                    com.hamza.lumo.home.HomeMenu.show(this, mLastRawX, mLastRawY);
                 }
                 mWorkspace.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,
                         HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);

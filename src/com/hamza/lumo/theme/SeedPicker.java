@@ -9,7 +9,7 @@ import java.util.Map;
 /** Picks the single best "seed" colour from wallpaper pixels, the way Android 12 does. */
 public final class SeedPicker {
     /** Google blue, used when the wallpaper has no usable colour (e.g. plain grey). */
-    public static final int FALLBACK_SEED = 0xFF4285F4;
+    public static final int FALLBACK_SEED = 0xFF1B6EF3;
 
     private SeedPicker() {}
 

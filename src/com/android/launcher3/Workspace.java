@@ -29,6 +29,7 @@ import android.app.WallpaperManager;
 import android.appwidget.AppWidgetHostView;
 import android.appwidget.AppWidgetProviderInfo;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -1867,7 +1868,54 @@ public class Workspace extends PagedView
         updateChildrenLayersEnabled(false);
     }
 
+    private long mLastEmptyTap;
+    private float mLastEmptyTapX, mLastEmptyTapY;
+
+    /** Optional gesture: double tap an empty spot. */
+    private void trackDoubleTap(MotionEvent ev) {
+        String action = android.preference.PreferenceManager
+                .getDefaultSharedPreferences(getContext().getApplicationContext())
+                .getString("pref_double_tap", "off");
+        if (mState != State.NORMAL || "off".equals(action)) {
+            return;
+        }
+        CellLayout page = (CellLayout) getChildAt(mCurrentPage);
+        int[] cell = new int[2];
+        page.pointToCellExact((int) ev.getX() + getScrollX() - page.getLeft(),
+                (int) ev.getY() + getScrollY() - page.getTop(), cell);
+        float slop = 48 * getResources().getDisplayMetrics().density;
+        boolean quickTap = ev.getEventTime() - ev.getDownTime()
+                < android.view.ViewConfiguration.getLongPressTimeout();
+        if (!quickTap || page.isOccupied(cell[0], cell[1])) {
+            mLastEmptyTap = 0;
+        } else if (ev.getEventTime() - mLastEmptyTap
+                    <= android.view.ViewConfiguration.getDoubleTapTimeout()
+                && Math.hypot(ev.getX() - mLastEmptyTapX, ev.getY() - mLastEmptyTapY) < slop) {
+            mLastEmptyTap = 0;
+            if ("notifications".equals(action)) {
+                com.hamza.lumo.home.HomeMenu.expandNotifications(mLauncher);
+            } else if ("flashlight".equals(action)) {
+                com.hamza.lumo.widgets.LumoToggleReceiver.flashlight(mLauncher);
+            } else if ("camera".equals(action)) {
+                try {
+                    mLauncher.startActivity(new Intent(
+                            android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (android.content.ActivityNotFoundException | SecurityException ignored) {
+                    // No camera app can be opened.
+                }
+            } else {
+                mLauncher.showAppsView(true, true, "search".equals(action));
+            }
+        } else {
+            mLastEmptyTap = ev.getEventTime();
+            mLastEmptyTapX = ev.getX();
+            mLastEmptyTapY = ev.getY();
+        }
+    }
+
     protected void onWallpaperTap(MotionEvent ev) {
+        trackDoubleTap(ev);
         final int[] position = mTempXY;
         getLocationOnScreen(position);
 

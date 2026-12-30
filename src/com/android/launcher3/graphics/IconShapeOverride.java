@@ -39,6 +39,7 @@ import com.android.launcher3.LauncherModel;
 import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.util.LooperExecutor;
+import com.hamza.lumo.settings.LumoSettingsActivity;
 
 import java.lang.reflect.Field;
 
@@ -97,6 +98,65 @@ public class IconShapeOverride {
             Log.e(TAG, "Unable to override icon shape", e);
             // revert value.
             getDevicePrefs(context).edit().remove(KEY_PREFERENCE).apply();
+        }
+    }
+
+    /**
+     * Applies an icon setting that needs a fresh icon cache (icon shape, legacy icon background).
+     * Shows a progress dialog, runs {@code writeSettings} on the worker thread, clears the icon
+     * cache, then restarts the launcher process and re-opens Lumo Settings on {@code settingsPage}.
+     */
+    public static void applyAndRestart(final Context context, final Runnable writeSettings,
+            final String settingsPage) {
+        if (context instanceof android.app.Activity) {
+            ProgressDialog.show(context, null,
+                    context.getString(R.string.icon_shape_override_progress), true, false);
+        }
+        final Context app = context.getApplicationContext();
+        new LooperExecutor(LauncherModel.getWorkerLooper()).execute(new Runnable() {
+            @Override
+            public void run() {
+                writeSettings.run();
+                LauncherAppState.getInstance(app).getIconCache().clear();
+
+                try {
+                    Thread.sleep(PROCESS_KILL_DELAY_MS);
+                } catch (Exception e) {
+                    Log.e(TAG, "Error waiting", e);
+                }
+
+                AlarmManager alarms = app.getSystemService(AlarmManager.class);
+                long now = SystemClock.elapsedRealtime();
+
+                Intent homeIntent = new Intent(Intent.ACTION_MAIN)
+                        .addCategory(Intent.CATEGORY_HOME)
+                        .setPackage(app.getPackageName())
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                PendingIntent homePi = PendingIntent.getActivity(app, RESTART_REQUEST_CODE,
+                        homeIntent, PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE);
+                scheduleRestart(alarms, now + 50, homePi);
+
+                if (settingsPage != null) {
+                    Intent settingsIntent = new Intent(app, LumoSettingsActivity.class)
+                            .putExtra("page", settingsPage)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    PendingIntent settingsPi = PendingIntent.getActivity(app,
+                            RESTART_REQUEST_CODE + 1, settingsIntent,
+                            PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE);
+                    scheduleRestart(alarms, now + 1200, settingsPi);
+                }
+
+                android.os.Process.killProcess(android.os.Process.myPid());
+            }
+        });
+    }
+
+    /** Android 12+ throws on exact alarms without a permission Lumo does not ask for. */
+    private static void scheduleRestart(AlarmManager alarms, long at, PendingIntent intent) {
+        if (android.os.Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()) {
+            alarms.setExact(AlarmManager.ELAPSED_REALTIME, at, intent);
+        } else {
+            alarms.set(AlarmManager.ELAPSED_REALTIME, at, intent);
         }
     }
 
@@ -202,9 +262,9 @@ public class IconShapeOverride {
                     .setPackage(mContext.getPackageName())
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             PendingIntent pi = PendingIntent.getActivity(mContext, RESTART_REQUEST_CODE,
-                    homeIntent, PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_ONE_SHOT);
-            mContext.getSystemService(AlarmManager.class).setExact(
-                    AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + 50, pi);
+                    homeIntent, PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE);
+            scheduleRestart(mContext.getSystemService(AlarmManager.class),
+                    SystemClock.elapsedRealtime() + 50, pi);
 
             // Kill process
             android.os.Process.killProcess(android.os.Process.myPid());

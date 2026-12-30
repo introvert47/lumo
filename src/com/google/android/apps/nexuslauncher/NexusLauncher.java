@@ -115,6 +115,7 @@ public class NexusLauncher {
                     (prefs.getBoolean(SettingsActivity.ENABLE_MINUS_ONE_PREF, true) ? 1 : 0) | 2 | 4 | 8));
             mOverlay.setClient(mClient);
 
+
             prefs.registerOnSharedPreferenceChangeListener(this);
 
             SmartspaceController.get(mLauncher).cW();
@@ -157,7 +158,8 @@ public class NexusLauncher {
                         mLauncher.recreate();
                     }
                 };
-                mLauncher.registerReceiver(mDebugThemeReceiver, new IntentFilter("com.hamza.lumo.DEBUG_THEME"));
+                mLauncher.registerReceiver(mDebugThemeReceiver, new IntentFilter("com.hamza.lumo.DEBUG_THEME"),
+                        2 /* Context.RECEIVER_EXPORTED */);
             }
 
             getUpdateReceiver().onCreate();

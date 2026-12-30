@@ -63,6 +63,8 @@ public class InvariantDeviceProfile {
      */
     public int numRows;
     public int numColumns;
+    /** Drawer columns chosen by the user, or 0 to follow the home grid. */
+    public int lumoDrawerColumns;
 
     /**
      * The minimum number of predicted apps in all apps.
@@ -152,7 +154,16 @@ public class InvariantDeviceProfile {
         numFolderColumns = closestProfile.numFolderColumns;
         minAllAppsPredictionColumns = closestProfile.minAllAppsPredictionColumns;
 
-        iconSize = interpolatedDeviceProfileOut.iconSize;
+        int[] lumoGrid = com.hamza.lumo.home.LumoGrid.read(context);
+        if (lumoGrid != null) {
+            numColumns = lumoGrid[0];
+            numRows = lumoGrid[1];
+        }
+        numHotseatIcons = com.hamza.lumo.home.LumoGrid.intPref(context, "pref_dock_icons", numHotseatIcons);
+        lumoDrawerColumns = com.hamza.lumo.home.LumoGrid.intPref(context, "pref_drawer_cols", 0);
+
+        iconSize = interpolatedDeviceProfileOut.iconSize
+                * com.hamza.lumo.home.LumoGrid.scale(context, "pref_icon_scale");
         landscapeIconSize = interpolatedDeviceProfileOut.landscapeIconSize;
         iconBitmapSize = Utilities.pxFromDp(iconSize, dm);
         iconTextSize = interpolatedDeviceProfileOut.iconTextSize;

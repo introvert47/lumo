@@ -35,9 +35,8 @@ public class NexusLauncherActivity extends Launcher {
         mThemeHints = themeHints();
 
         SharedPreferences prefs = Utilities.getPrefs(this);
-        if (!PixelBridge.isInstalled(this)) {
-            prefs.edit().putBoolean(SettingsActivity.ENABLE_MINUS_ONE_PREF, false).apply();
-        }
+        // Lumo has no feed page. Keep the old Google overlay switched off.
+        prefs.edit().putBoolean(SettingsActivity.ENABLE_MINUS_ONE_PREF, false).apply();
 
         super.onCreate(savedInstanceState);
         mAppliedLumoColors = LumoTheme.get(this);

@@ -51,6 +51,7 @@ public class FallbackAppsSearchView extends ExtendedEditText implements AllAppsS
     }
 
     public void clearSearchResult() {
+        mApps.setWebQuery(null);
         if (getParent() != null && mApps.setOrderedFilter(null)) {
             notifyResultChanged();
         }
@@ -63,6 +64,7 @@ public class FallbackAppsSearchView extends ExtendedEditText implements AllAppsS
 
     public void onSearchResult(final String lastSearchQuery, final ArrayList orderedFilter) {
         if (orderedFilter != null && getParent() != null) {
+            mApps.setWebQuery(lastSearchQuery);
             mApps.setOrderedFilter(orderedFilter);
             notifyResultChanged();
             mAdapter.setLastSearchQuery(lastSearchQuery);

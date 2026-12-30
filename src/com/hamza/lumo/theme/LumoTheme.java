@@ -30,57 +30,106 @@ public final class LumoTheme {
     public static final String KEY_STYLE = "pref_theme_style";
     public static final String KEY_AMOLED = "pref_theme_amoled";
     public static final String KEY_FULL_WALLPAPER = "pref_theme_full_wallpaper";
+    public static final String KEY_CONTRAST = "pref_theme_contrast";
+    public static final String KEY_ACCENT = "pref_color_accent";
+    public static final String KEY_BACKGROUND = "pref_color_background";
+    public static final String KEY_TEXT = "pref_color_text";
     private static final String KEY_CACHED_WALLPAPER_SEED = "pref_theme_cached_wallpaper_seed";
 
     public static final String[] STYLE_VALUES = {
-            "tonal_spot", "vibrant", "expressive", "neutral", "monochrome", "rainbow", "fruit_salad"
+            "tonal_spot", "vibrant", "expressive", "neutral", "monochrome", "rainbow", "fruit_salad", "fidelity", "content"
     };
     public static final String[] STYLE_LABELS = {
-            "Tonal Spot", "Vibrant", "Expressive", "Neutral", "Monochrome", "Rainbow", "Fruit Salad"
+            "Tonal Spot", "Vibrant", "Expressive", "Neutral", "Monochrome", "Rainbow", "Fruit Salad", "Fidelity", "Content"
     };
     public static final String[] PRESET_NAMES = {
-            "Lavender", "Ocean", "Teal", "Forest", "Sunset", "Rose", "Slate", "Sand"
+            "Lavender", "Ocean", "Teal", "Forest", "Sunset", "Rose", "Slate", "Sand",
+            "Cherry", "Indigo", "Olive", "Coral"
     };
     public static final int[] PRESET_SEEDS = {
             0xFF7C5CFF, 0xFF1E88E5, 0xFF1B8A7A, 0xFF2E7D32,
-            0xFFF57C00, 0xFFD81B60, 0xFF546E7A, 0xFFB08D57
+            0xFFF57C00, 0xFFD81B60, 0xFF546E7A, 0xFFB08D57,
+            0xFFB3261E, 0xFF3F51B5, 0xFF7A8B1F, 0xFFFF6F61
     };
 
     private static final String TAG = "LumoTheme";
-    private static LumoColors sCurrent;
+    private static volatile LumoColors sCurrent;
     private static String sLastWallpaperMethod = "none";
 
     private LumoTheme() {}
 
+    private static String sKey;
+
+    /**
+     * Forces the launcher to rebuild its home screen the next time it comes to the front.
+     * Used after settings that are read when views are created (labels, search pill).
+     */
+    public static synchronized void invalidate(Context context) {
+        sCurrent = null;
+        sKey = null;
+        refresh(context);
+    }
+
     /** Current scheme. Builds it on first use. Cheap after that. */
-    public static synchronized LumoColors get(Context context) {
-        if (sCurrent == null) refresh(context);
-        return sCurrent;
+    public static LumoColors get(Context context) {
+        LumoColors current = sCurrent;
+        if (current != null) return current;
+        return refresh(context);
     }
 
     /** Rebuild the scheme from settings and (if needed) the wallpaper. Call after a wallpaper change. */
-    public static synchronized LumoColors refresh(Context context) {
+    public static LumoColors refresh(Context context) {
         Context app = context.getApplicationContext();
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
+        LumoColors built;
+        boolean changed = false;
+        synchronized (LumoTheme.class) {
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
 
-        String source = prefs.getString(KEY_SOURCE, "wallpaper");
-        String mode = prefs.getString(KEY_MODE, "system");
-        String style = prefs.getString(KEY_STYLE, "tonal_spot");
-        boolean amoled = prefs.getBoolean(KEY_AMOLED, false);
-        int seed;
-        String method;
-        if ("custom".equals(source) || "preset".equals(source)) {
-            seed = prefs.getInt(KEY_SEED, SeedPicker.FALLBACK_SEED);
-            method = source;
-        } else {
-            seed = seedFromWallpaper(app, prefs);
-            method = sLastWallpaperMethod;
+            String source = prefs.getString(KEY_SOURCE, "wallpaper");
+            String mode = prefs.getString(KEY_MODE, "system");
+            String style = prefs.getString(KEY_STYLE, "tonal_spot");
+            boolean amoled = prefs.getBoolean(KEY_AMOLED, false);
+            int seed;
+            String method;
+            if ("custom".equals(source) || "preset".equals(source)) {
+                seed = prefs.getInt(KEY_SEED, SeedPicker.FALLBACK_SEED);
+                method = source;
+            } else {
+                seed = seedFromWallpaper(app, prefs);
+                method = sLastWallpaperMethod;
+            }
+            boolean dark = isDark(app, mode);
+            String contrast = prefs.getString(KEY_CONTRAST, "0");
+            double contrastVal = 0.0;
+            try {
+                contrastVal = Double.parseDouble(contrast);
+            } catch (NumberFormatException ignored) {
+                contrast = "0";
+            }
+            int accent = prefs.getInt(KEY_ACCENT, 0);
+            int bg = prefs.getInt(KEY_BACKGROUND, 0);
+            int text = prefs.getInt(KEY_TEXT, 0);
+            String key = seed + "|" + dark + "|" + style + "|" + amoled
+                    + "|" + contrast + "|" + accent + "|" + bg + "|" + text;
+            if (sCurrent != null && key.equals(sKey)) {
+                // Nothing changed. Keep the same object so the launcher does not rebuild itself.
+                return sCurrent;
+            }
+            sKey = key;
+            sCurrent = new LumoColors(seed, dark, style, amoled,
+                    contrastVal, accent, bg, text);
+            built = sCurrent;
+            changed = true;
+            Log.d(TAG, String.format("source=%s seed=0x%08X style=%s mode=%s dark=%b amoled=%b wallpaper=%s",
+                    source, seed, style, mode, dark, built.amoled, method));
         }
-        boolean dark = isDark(app, mode);
-        sCurrent = new LumoColors(seed, dark, style, amoled);
-        Log.d(TAG, String.format("source=%s seed=0x%08X style=%s mode=%s dark=%b amoled=%b wallpaper=%s",
-                source, seed, style, mode, dark, sCurrent.amoled, method));
-        return sCurrent;
+        if (changed) {
+            try {
+                com.hamza.lumo.widgets.LumoWidgets.updateAll(app);
+            } catch (Throwable ignored) {
+            }
+        }
+        return built;
     }
 
     private static boolean isDark(Context app, String mode) {
@@ -164,11 +213,14 @@ public final class LumoTheme {
             // Draw a tiny copy: colour extraction does not need more, and the P Smart is not fast.
             int w = 112, h = 112;
             Bitmap small = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-            d.setBounds(0, 0, w, h);
-            d.draw(new Canvas(small));
             int[] pixels = new int[w * h];
-            small.getPixels(pixels, 0, w, 0, 0, w, h);
-            small.recycle();
+            try {
+                d.setBounds(0, 0, w, h);
+                d.draw(new Canvas(small));
+                small.getPixels(pixels, 0, w, 0, 0, w, h);
+            } finally {
+                small.recycle();
+            }
 
             int seed = SeedPicker.pick(pixels);
             sLastWallpaperMethod = methodName;

@@ -252,6 +252,11 @@ public class AllAppsTransitionController implements TouchController, SwipeDetect
 
     @SuppressLint({"WrongConstant", "PrivateApi"})
     private boolean openNotifications() {
+        if (!android.preference.PreferenceManager
+                .getDefaultSharedPreferences(mLauncher.getApplicationContext())
+                .getBoolean("pref_swipe_down", false)) {
+            return false;
+        }
         try {
             Class.forName("android.app.StatusBarManager")
                     .getMethod("expandNotificationsPanel")

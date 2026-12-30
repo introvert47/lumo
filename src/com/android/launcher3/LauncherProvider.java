@@ -116,6 +116,8 @@ public class LauncherProvider extends ContentProvider {
             Log.d(TAG, "Launcher process started");
         }
         mListenerHandler = new Handler(mListenerWrapper);
+        com.hamza.lumo.CrashLog.install(getContext());
+        com.hamza.lumo.floating.KeepAlive.install(getContext());
 
         // The content provider exists for the entire duration of the launcher main process and
         // is the first component to get created. Initializing FileLog here ensures that it's
